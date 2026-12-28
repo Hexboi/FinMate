@@ -1,0 +1,74 @@
+#budgetPanel{overflow-wrap:anywhere}
+#budgetPeriod{
+  display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:4px;
+  max-width:440px;margin:var(--space-3) auto var(--space-4);padding:4px;border-radius:20px;background:var(--soft)
+}
+#budgetPeriod .round{width:48px;height:48px;color:var(--accent);border-radius:16px;background:none}
+#budgetPeriod .round:disabled{opacity:.38}
+#budgetPeriod .round:active{background:var(--mint)}
+#budgetPrev svg{transform:rotate(180deg)}
+.budgetMonthField{
+  display:flex;align-items:center;justify-content:center;position:relative;gap:6px;min-height:48px;
+  padding:6px 8px;border-radius:16px;color:var(--accent);background:var(--surface);box-shadow:var(--shadow)
+}
+.budgetMonthField:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.budgetMonthLabel{min-width:0;font-size:16px;line-height:1.3;font-weight:625;letter-spacing:-.25px;color:var(--ink);text-align:center}
+.budgetMonthLabel:first-letter,#budgetScope button:first-letter{text-transform:uppercase}
+#budgetPanel .budgetMonthField input[type=month]{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:manipulation
+}
+#budgetForm .budgetMonthField{margin-top:6px;justify-content:space-between;padding-inline:14px;background:var(--soft);box-shadow:none;border-radius:13px}
+#budgetForm .budgetMonthLabel{font-weight:500}
+@media(max-width:350px){
+  #budgetPeriod{gap:0}
+  .budgetMonthLabel{font-size:15px}
+  .budgetMonthField{gap:3px;padding-inline:4px}
+}
+#budgetPanel #budgetAdd{display:flex;align-items:center;justify-content:center;gap:7px;margin:var(--space-4) auto}
+#budgetPanel.budgetEmpty:not(.budgetEditing){text-align:center}
+.budgetEmpty #budgetRows{padding-top:clamp(28px,16vh,160px)}
+.budgetEmpty h3{font-size:21px;letter-spacing:-.6px}
+.budgetArt{display:grid;place-items:center;position:relative;margin:0 auto 24px;color:var(--accent);border-radius:50%;width:90px;height:90px;background:var(--mint);box-shadow:0 0 0 10px var(--soft)}
+.budgetArt svg{stroke-width:1.55}
+.budgetArt:before,.budgetArt:after{position:absolute;content:"";width:9px;height:9px;background:var(--accent);opacity:.5;border-radius:50%;left:-22px;top:23px}
+.budgetArt:after{width:13px;height:13px;left:auto;top:60px;right:-26px;background:var(--warn-bg);opacity:1}
+#budgetPanel.budgetEmpty #budgetAdd{width:min(230px,100%)}
+.budgetEditing #budgetRows{display:none}
+.budgetRow{--tone:var(--accent);padding:16px 16px 0;margin-top:var(--space-3);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);background:var(--surface)}
+.budgetRow[data-level=near],.budgetRow[data-level=reached]{--tone:var(--warn)}
+.budgetRow[data-level=over]{--tone:var(--danger)}
+.budgetRow .spread{flex-wrap:wrap;gap:6px}
+.budgetHead .badge{height:39px;width:39px;border-radius:13px}
+.budgetHead h3{font-size:16px;font-weight:625}
+.budgetSource{margin-top:2px;color:var(--muted);font-size:13px}
+.budgetFigures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px;color:var(--muted);margin:18px 0 11px}
+.budgetFigures b{display:block;color:var(--ink);font-size:clamp(17px,5vw,22px);letter-spacing:-.45px;font-weight:635;margin-top:2px}
+.budgetFigures div+div{text-align:right}
+.budgetTrack{position:relative;height:8px;border-radius:10px;overflow:hidden}
+.budgetTrack div{height:100%;background:var(--tone);border-radius:inherit}
+.budgetFoot{margin:10px 0 13px;color:var(--tone);font-size:13px}
+.budgetActions{border-top:1px solid var(--line);gap:8px}
+.budgetActions button{flex:1;min-height:48px;color:var(--accent);font-size:14px;font-weight:600}
+.budgetRow[data-id=all]{border:0;color:white;background:linear-gradient(115deg,var(--deep) 8%,var(--bright) 100%)}
+.budgetRow[data-id=all] :is(.budgetSource,.budgetFigures){color:#ffffffce}
+.budgetRow[data-id=all] .badge{color:var(--glint);background:#ffffff1a}
+.budgetRow[data-id=all] :is(.budgetFigures b,.budgetActions button){color:white}
+.budgetRow[data-id=all] .budgetTrack{background:#ffffff3d}
+.budgetRow[data-id=all] .budgetTrack div{background:currentColor}
+.budgetRow[data-id=all] .budgetActions{border-color:#ffffff30}
+.budgetRow[data-id=all] :is(.budgetFoot,.budgetTrack){color:var(--glint)}
+.budgetRow[data-id=all]:is([data-level=near],[data-level=reached]) :is(.budgetFoot,.budgetTrack){color:#ffe0a6}
+.budgetRow[data-id=all][data-level=over] :is(.budgetFoot,.budgetTrack){color:#ffb69b}
+#budgetForm{margin:var(--space-3) 0}
+#budgetForm .budgetAmount{display:block;background:linear-gradient(115deg,var(--deep),var(--bright));border-radius:20px;padding:17px 18px;font-size:14px;font-weight:500;color:#ffffffe3}
+#budgetForm .budgetAmount .row{margin-top:6px;color:white;font-size:30px;font-weight:600}
+#budgetForm .budgetAmount #budgetAmount{margin:0;padding:0;color:white;font:inherit;letter-spacing:-1px;height:48px;border:0;border-radius:0;background:none;box-shadow:none;caret-color:white}
+#budgetForm .budgetAmount #budgetAmount::placeholder{font:inherit;letter-spacing:inherit;color:#ffffffb8}
+#budgetForm .budgetAmount:focus-within{box-shadow:0 0 0 3px var(--mint)}
+#budgetForm .budgetAmount:focus-within input{outline:none}
+#budgetScope{margin:var(--space-4) 0 0}
+#budgetHint{margin:var(--space-3) 0;color:var(--ink);font-size:14px;line-height:1.45}
+#budgetForm .budgetName{font-size:20px;margin-top:var(--space-4)}
+#budgetForm #entryError:empty{display:none}
+#budgetForm #budgetSave,#budgetForm #budgetRemoveConfirm{margin-top:var(--space-4)}
+@media(max-width:365px){.budgetRow{padding:14px 12px 0}.budgetHead h3{font-size:15px}}

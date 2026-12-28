@@ -1,0 +1,35 @@
+#wallets>#walletInvest{width:100%;margin-top:var(--space-2);min-height:44px;border-radius:14px;padding:9px 13px;background:var(--soft);font-weight:550}
+#wallets>#walletInvest{text-align:left;gap:8px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;font-size:14px}
+#wallets>#walletInvest small{display:block;color:var(--muted);font-size:12px;font-weight:450;margin-top:3px}
+#wallets>#walletInvest .planSummary{margin-left:auto;text-align:right;color:var(--accent);font-size:13px}
+#wallets>#walletInvest .planSummary b{font-size:15px}
+#tradePlan h3,#tradePlan .pair{margin-top:16px}
+#tradePlan .pair>strong{text-transform:capitalize}
+#tradePlan .tx{padding:10px 0}
+#tradePlan .tx small{margin-top:3px}
+#tradePlan .pair{overflow-wrap:anywhere}
+@media(max-width:360px){#wallets>#walletInvest .badge{display:none}}
+.badge.invest,.badge[class*=" w"]{background:var(--soft);color:var(--accent)}
+.pair b{min-width:0;overflow-wrap:anywhere}
+.investRules{margin-top:22px;overflow-wrap:anywhere}
+#investRepeat{width:21px;height:21px;accent-color:var(--accent);flex:none}
+label:has(#investRepeat){min-height:48px;font-weight:550}
+
+.investIntro{display:grid;gap:6px;padding:18px;border-radius:20px;background:linear-gradient(115deg,var(--deep),var(--bright));color:#fff;overflow-wrap:anywhere}
+.investIntro>span{font-size:14px;font-weight:550}
+.investIntro strong{font-size:25px;line-height:1.2;letter-spacing:-.4px}
+.investIntro small{font-size:13px;line-height:1.45;color:#ffffffef}
+.investRule{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;width:100%;text-align:left;align-items:center;margin-top:10px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.investRule strong{font-size:16px;font-weight:600;display:block}
+.investRule strong:first-letter{text-transform:uppercase}
+.investRule small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:4px}
+.investRule b{max-width:34vw;color:var(--accent);font-size:16px}
+.investRule svg{color:var(--muted)}
+#investRuleAdd{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;min-height:48px}
+#investRuleForm fieldset{margin:18px 0 0;padding:0;border:0;min-width:0}
+#investRuleForm legend{color:var(--muted);font-size:14px;font-weight:550;padding:0}
+.investDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.investDays button{height:44px;background:var(--soft);border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.1}
+.investDays button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+@media(max-width:379px){.investDays{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:339px){.investDays{grid-template-columns:repeat(5,minmax(0,1fr))}}

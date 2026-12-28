@@ -1,0 +1,15 @@
+FinMate · Condizioni di utilizzo
+
+FinMate è destinata all’uso individuale, privato e non commerciale. Per consultare i conti bancari, il titolare configura la propria applicazione nel portale di Enable Banking e autorizza la lettura dei soli conti di cui è titolare.
+
+L’app permette di consultare saldi e movimenti e di registrare operazioni manuali sul telefono. Non dispone pagamenti, bonifici o ordini di investimento.
+
+La disponibilità e l’aggiornamento dei dati dipendono dalla banca, dai consensi attivi e dalle condizioni di connessione. Lo storico può essere incompleto. Per verificare saldi e movimenti, consulta la documentazione della banca.
+
+La sospensione delle letture sul telefono è distinta dalla revoca del consenso. Per gestire o revocare un consenso si può usare il portale di Enable Banking.
+
+Condizioni di Enable Banking
+https://enablebanking.com/terms/
+
+Gestione dei consensi
+https://enablebanking.com/data-sharing-consents/

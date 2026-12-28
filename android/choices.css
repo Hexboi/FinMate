@@ -1,0 +1,38 @@
+/* Finestra comune alle opzioni singole e alla scelta del mese. */
+.pickerDialog{
+  width:min(440px,calc(100% - 32px));max-width:none;max-height:min(78vh,620px);max-height:min(78dvh,620px);
+  margin:auto;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;
+  color:var(--ink);background:var(--surface);box-shadow:0 12px 40px #04181430;
+}
+.pickerDialog[open]{display:flex;flex-direction:column}
+.pickerDialog::backdrop{background:var(--shade)}
+.pickerHead{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;border-bottom:1px solid var(--line)}
+.pickerHead h2{flex:1;min-width:0;font-size:18px;font-weight:650;letter-spacing:-.3px;overflow-wrap:anywhere}
+.pickerClose{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:16px;color:var(--muted)}
+.pickerClose:focus-visible{outline-offset:-3px}
+#choiceList{overflow:auto;overscroll-behavior:contain;min-height:0;padding:8px;outline:none}
+.choiceOption{
+  display:flex;align-items:center;gap:12px;min-height:48px;padding:12px;border-radius:12px;
+  font-size:16px;line-height:1.35;cursor:pointer;touch-action:manipulation;
+}
+.choiceOption span{flex:1;min-width:0;overflow-wrap:anywhere}
+.choiceOption[aria-selected=true]{font-weight:620;background:var(--mint);color:var(--accent)}
+.choiceOption[aria-disabled=true]{color:var(--muted);opacity:.7;cursor:default}
+#choiceList:focus-visible .choiceActive{outline:2px solid var(--accent);outline-offset:-2px}
+.choiceEmpty{padding:14px;color:var(--muted)}
+@media(hover:hover){
+  .pickerClose:hover,.choiceOption[aria-selected=false]:not([aria-disabled]):hover{background:var(--soft)}
+}
+@media(max-height:360px){.pickerDialog{max-height:calc(100% - 16px)}.pickerHead{padding-block:3px}}
+
+#monthList{padding:10px 14px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#monthList .round{height:46px;width:46px}
+#monthList .round:disabled{opacity:.42}
+#monthList .round:first-child svg{transform:rotate(180deg)}
+#monthList .spread b{font-size:19px;letter-spacing:-.4px}
+.monthGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+.monthGrid button{border-radius:14px;font-size:15px;font-weight:525;min-height:50px;overflow-wrap:anywhere}
+.monthGrid [aria-pressed=true]{color:var(--on-accent);background:var(--accent);font-weight:600}
+.monthGrid button:disabled{opacity:.4}
+.monthNow{min-height:48px;width:100%;border-top:1px solid var(--line);font-size:15px;font-weight:600;color:var(--accent)}
+@media(max-width:365px){#monthList{padding:10px}.monthGrid button{font-size:14px}.monthGrid{gap:2px}}

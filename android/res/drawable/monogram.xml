@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="90" android:viewportHeight="90">
+    <!-- Piega: la notifica usa il simbolo da solo. Con il rientro del launcher torna al riquadro 120 x 120. -->
+    <group android:translateX="-15" android:translateY="-15">
+        <path android:fillColor="#32C29F"
+            android:pathData="M27 41L50 35V79Q50 85 43 90L27 100Z"/>
+        <path android:fillColor="#F6FFF7"
+            android:pathData="M27 42Q27 24 44 24H99L89 38Q84 45 76 45H44Q33 45 27 54Z"/>
+        <path android:fillColor="#9EFFD5"
+            android:pathData="M27 72Q27 55 44 55H82L72 69Q68 75 60 75H44Q33 75 27 84Z"/>
+    </group>
+</vector>

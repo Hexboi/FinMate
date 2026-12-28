@@ -1,0 +1,118 @@
+#mobilePanel{
+  margin-top:var(--space-3);padding:var(--space-3);
+  border:1px solid var(--line);border-radius:18px;background:var(--paper);
+  font-size:14px;line-height:1.45;overflow-wrap:anywhere;
+}
+#mobilePanel p,#mobileBanner{font-size:13px;color:var(--muted);margin-top:var(--space-1)}
+#mobileBanner{
+  text-align:center;margin:0 auto var(--space-2);background:var(--warn-bg);
+  color:var(--warn);padding:10px 12px;border-radius:12px;font-weight:650;
+}
+
+#mobilePanel .action{margin-top:var(--space-2);min-height:48px}
+#mobilePanel .mobileLink{
+  min-height:46px;color:var(--accent);font-weight:600;padding:0 3px;text-align:left;
+}
+
+#mobileAccounts{margin-top:var(--space-2)}
+#mobileRedirect{
+  display:block;margin-top:4px;color:var(--ink);font-size:13px;
+  user-select:text;-webkit-user-select:text;
+}
+.mobileAccount{
+  width:100%;display:flex;align-items:center;flex-wrap:wrap;
+  padding:var(--space-2) 0;gap:4px var(--space-2);min-height:48px;
+  text-align:left;border-top:1px solid var(--line);
+}
+.mobileAccount>div{flex:1 1 98px;min-width:0}
+.mobileDates{display:grid;gap:4px;width:100%;font-size:13px;color:var(--muted)}
+.mobileDates>span{display:flex;justify-content:space-between;align-items:baseline;gap:0 6px;flex-wrap:wrap}
+.mobileDates b{color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums}
+.mobileDates .mobileWait b{color:inherit}
+.mobileAccount .mobileWait,.mobileAccount[data-state=waiting] .mobileState{color:var(--warn)}
+#mobilePanel button:disabled{color:var(--muted);background:var(--soft);opacity:1}
+.mobileState{display:block;font-size:13px;color:var(--muted)}
+.mobileAccount[data-state=ok] .mobileState{color:var(--plus)}
+.mobileAccount[data-state=expired] .mobileState,.mobileAccount[data-state=limited] .mobileState{color:var(--warn)}
+.mobileAccount[data-state=error] .mobileState,#mobilePanel #mobileError{color:var(--danger)}
+
+#mobilePanel[data-mode=phone]{background:transparent;padding:0;border:0;border-radius:0}
+#mobilePanel[data-mode=phone] #mobileAccounts{display:grid;gap:var(--space-3)}
+#mobilePanel #mobileStatus:empty{margin:0}
+#mobilePanel[data-mode=phone] .mobileAccount{
+  padding:var(--space-3);border:1px solid var(--line);border-radius:18px;background:var(--surface);
+  gap:var(--space-2);font-size:16px;
+}
+#mobilePanel .mobileActions{
+  flex:1 0 100%;display:flex;gap:var(--space-2);
+  border-top:1px solid var(--line);padding-top:var(--space-2);
+}
+#mobilePanel .mobileActions button{
+  flex:1;min-width:0;min-height:48px;text-align:center;border-radius:13px;
+  padding:6px;font-size:14px;overflow-wrap:anywhere;
+}
+#mobilePanel .mobileActions .mobileRead{background:var(--mint)}
+#mobilePanel .mobileActions button:disabled{background:var(--soft);color:var(--muted)}
+@media(max-width:365px){
+  #mobilePanel[data-mode=phone] .mobileAccount{padding:var(--space-2)}
+  .mobileDates{font-size:12px}
+}
+
+
+#mobilePanel .mobileBody{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
+#mobilePanel #mobileStatus:not(:empty){
+  background:var(--mint);color:var(--ink);border-radius:14px;padding:12px var(--space-3);
+  margin:0 0 var(--space-3);font-size:14px;line-height:1.5;
+}
+#mobilePanel .mobileCard,#mobilePanel .mobileDemo{
+  min-width:0;padding:var(--space-3);background:var(--surface);
+  border-radius:19px;border:1px solid var(--line);box-shadow:var(--shadow);
+}
+#mobilePanel .mobileDemo{background:var(--warn-bg);color:var(--warn);border:0}
+#mobilePanel .mobileDemo p{color:inherit}
+#mobilePanel .mobileWelcome{padding:var(--space-4);border:1px solid var(--mint);background:var(--mint)}
+#mobilePanel .mobileWelcome .secondaryAction{background:var(--surface)}
+#mobilePanel .mobileWelcome .mobileLink{display:block;width:100%;text-align:center}
+#mobilePanel .mobileKicker{
+  display:block;font-size:12px;font-weight:700;letter-spacing:.07em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:var(--space-1);
+}
+#mobilePanel .mobileCard h3{font-size:19px;letter-spacing:-.4px;line-height:1.2}
+#mobilePanel .mobileWelcome h3{font-size:24px;letter-spacing:-.6px}
+#mobilePanel .mobileCard p{font-size:14px;line-height:1.5;margin:var(--space-2) 0}
+#mobilePanel .mobileCard p:last-child{margin-bottom:0}
+#mobilePanel .mobileCard p:empty,.mobileDates:empty{display:none}
+#mobileAccounts+.mobileCard{margin-top:var(--space-3)}
+#mobilePanel .mobileField{
+  display:block;margin-top:var(--space-3);font-size:14px;font-weight:600;
+}
+#mobilePanel .mobileField input{
+  display:block;min-height:50px;margin-top:var(--space-1);border:1px solid var(--edge);
+  padding:0 12px;border-radius:13px;font-size:16px;font-weight:400;background:var(--paper);
+}
+#mobilePanel .mobileField input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--mint)}
+#mobilePanel input[aria-invalid=true]{border-color:var(--danger)}
+#mobilePanel #mobileRedirect,#mobilePanel .mobileDomain{display:block;padding:10px 12px;background:var(--soft);border-radius:12px}
+#mobilePanel .mobileResults{
+  overflow:auto;max-height:46vh;min-height:48px;margin-top:var(--space-2);overscroll-behavior:contain;
+}
+#mobilePanel .mobileBank,#mobilePanel .mobileCandidate{
+  width:100%;min-height:52px;padding:12px 4px;display:flex;align-items:center;
+  text-align:left;gap:12px;font-size:15px;font-weight:600;border-bottom:1px solid var(--line);
+}
+#mobilePanel .mobileBank{justify-content:space-between}
+#mobilePanel .mobileBank::after{
+  content:"";width:7px;height:7px;border-top:2px solid var(--accent);border-right:2px solid var(--accent);
+  flex:none;transform:rotate(45deg);margin-right:5px;
+}
+#mobilePanel .mobileCandidate input{flex:0 0 22px;width:22px;height:22px;accent-color:var(--accent)}
+#mobilePanel .mobileCandidate small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+#mobilePanel .mobileConfirm{flex:1 0 100%;padding:12px;border-radius:14px;background:var(--paper)}
+#mobilePanel .mobileConfirm p{margin:0 0 var(--space-1);font-size:14px}
+#mobilePanel .mobileAccount .mobileActions{flex-wrap:wrap}
+#mobilePanel .mobileAccount .mobileActions button{flex:1 1 74px}
+@media(max-width:365px){
+  #mobilePanel .mobileWelcome,#mobilePanel .mobileCard{padding:var(--space-2)}
+  #mobilePanel .mobileCard h3{font-size:18px}
+  #mobilePanel .mobileCard p{font-size:13px}
+}

@@ -1,0 +1,53 @@
+/* La home non monta lo storico. Le cinque voci hanno la stessa gerarchia. */
+#budgetAlert,.note.renew{min-width:0;overflow-wrap:anywhere}
+#menu{margin:var(--space-3) 0 0;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+#menu button{width:100%;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-3);padding:0 var(--space-3);min-height:calc(44px + 2 * var(--space-3));text-align:left}
+#menu .badge{height:42px;width:42px;border-radius:14px;background:var(--mint);color:var(--accent)}
+#menu #openLedger .badge{background:var(--shift-bg);color:var(--shift)}
+#menu #catalog .badge{background:var(--card-bg);color:var(--card)}
+#menu #budgets .badge{background:var(--warn-bg);color:var(--warn)}
+#menu #analysis .badge{background:var(--plus-bg);color:var(--plus)}
+#menu button>svg{color:var(--muted);opacity:.82}
+.menuText{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;justify-content:center;min-height:inherit;padding:var(--space-2) 0}
+#menu button+button .menuText{border-top:1px solid var(--line)}
+.menuText b{font-size:16px;letter-spacing:-.25px;font-weight:600}
+#budgetAlert{color:var(--warn);font-weight:500;line-height:1.35}
+#budgetAlert[data-level=over]{color:var(--danger)}
+#menu button,#close,#returnHome{touch-action:manipulation}
+#ledger{margin:0}
+.pageTitle{gap:8px;padding:var(--space-2) 0}
+.pageTitle .round{height:44px;width:44px}
+.pageTitle h2{flex:1;overflow-wrap:anywhere}
+#ledgerAdd{background:var(--accent);color:var(--on-accent)}
+#ledgerAdd:disabled{opacity:.45}
+.ledgerBar{position:sticky;top:0;background:var(--paper);z-index:1;padding-bottom:var(--space-2);border-bottom:1px solid var(--line)}
+#filter{max-width:64%;text-align:left;border-radius:14px}
+#period{margin-top:0;font-size:13px;overflow-wrap:anywhere}
+#ledger .find{margin-top:var(--space-2)}
+#movements .group:first-child{margin-top:var(--space-2)}
+#movements .tx small{overflow-wrap:anywhere}
+#heading:focus{outline:none}
+#backdrop.page{padding:0;background:var(--surface);align-items:stretch}
+.page .sheet{width:min(100%,680px);height:100%;max-height:100%;border-radius:0;padding-top:env(safe-area-inset-top);box-shadow:none}
+.page .sheet::before{display:none}
+.page #sheetHead{position:sticky;top:0;z-index:3;justify-content:flex-start;background:var(--surface);padding:var(--space-2) 0;border-bottom:1px solid var(--line);margin-bottom:var(--space-2)}
+.page #close{order:-1}
+@media(min-height:820px) and (min-width:350px){:root:not([data-density=compact]) #menu button{min-height:78px}}
+@media(max-height:500px){.ledgerBar,.page #sheetHead{position:static}}
+@media(max-width:350px){.pageTitle{gap:5px}.pageTitle h2{font-size:18px}#menu button{gap:10px;padding:0 10px;min-height:64px}.menuText b{font-size:15px}.menuText small{font-size:12px}.menuText{padding:11px 0}}
+@media(hover:hover){#menu button:hover{background:var(--soft)}}
+#backupPanel{margin-top:var(--space-5)}
+#backupPanel h3{font-size:17px;font-weight:600}
+#backupPanel p,.backupLead{color:var(--muted);font-size:14px;line-height:1.45;margin:6px 0 14px}
+.backupActions{display:flex;gap:10px;flex-wrap:wrap}
+.backupActions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;flex:1 1 124px;padding:8px 5px;background:var(--mint);color:var(--accent);border-radius:15px;font-size:14px;font-weight:600}
+.backupActions button+button{background:var(--soft);color:var(--ink)}
+.backupMore{margin:12px 0;border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.backupMore summary{padding:14px 0;color:var(--accent);font-weight:600;cursor:pointer;font-size:15px}
+#backupForm input{letter-spacing:.08em}
+#cardDuplicates{width:100%;margin-top:var(--space-2);min-height:44px;background:var(--mint);color:var(--accent);border-radius:14px;padding:8px 14px;font-weight:650;font-size:14px}
+#cardDuplicates svg{transform:rotate(-90deg)}
+#pairCount{font-size:13px;font-weight:500}
+#duplicateEditor .block{overflow:hidden;padding:0}
+#duplicateEditor .tx{width:100%;text-align:left}
+#duplicateEditor .tx small{white-space:normal;overflow-wrap:anywhere}

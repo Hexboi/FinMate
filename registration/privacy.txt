@@ -1,0 +1,25 @@
+FinMate · Informativa sulla privacy
+
+FinMate è un’app Android per uso privato. Alla prima apertura non ci sono conti collegati. Il titolare può gestire i portafogli manualmente o usare la propria registrazione Enable Banking per consultare i propri conti in sola lettura.
+
+Collegamento e lettura
+
+Per il collegamento bancario il telefono genera una chiave privata in Android Keystore. Il titolare registra il certificato pubblico nel portale di Enable Banking. Se sceglie di usare il PC, può trasferire via USB il certificato pubblico al computer e l’ID applicazione al telefono. La chiave privata rimane sul telefono.
+
+Il titolare autorizza la lettura presso la banca. FinMate non chiede la password bancaria. Il telefono comunica direttamente con Enable Banking per ottenere l’elenco degli istituti, aprire le sessioni autorizzate e leggere identificativi dei conti, saldi e movimenti. Le richieste includono informazioni tecniche sull’app. Le letture possono avvenire anche in automatico. FinMate non invia lo storico a un server del suo sviluppatore.
+
+Conservazione e controllo
+
+FinMate conserva sul telefono, in forma cifrata, la configurazione, i dati di sessione, lo storico e le registrazioni manuali. I backup .finmate protetti da password comprendono i dati manuali e le impostazioni. Non trasferiscono la chiave privata, le sessioni o lo storico bancario completo.
+
+In Sincronizzazione si possono disattivare gli aggiornamenti automatici o sospendere le letture di un singolo conto. La sospensione conserva lo storico e lascia attivo il consenso presso la banca. Per revocarlo si può usare il portale dei consensi.
+
+La cancellazione dei dati dell’app rimuove l’archivio locale e la chiave. Eventuali backup esportati restano nella destinazione scelta dal titolare.
+
+La banca ed Enable Banking trattano i dati secondo le proprie informative.
+
+Informativa di Enable Banking
+https://enablebanking.com/privacy
+
+Gestione dei consensi
+https://enablebanking.com/data-sharing-consents/

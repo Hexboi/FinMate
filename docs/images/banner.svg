@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="416" viewBox="0 0 1440 416" role="img" aria-labelledby="title description">
+  <title id="title">FinMate</title>
+  <desc id="description">Conti, spese e budget. Il marchio di FinMate accanto a un fiume tra le montagne al sorgere del sole.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.88" y2="0.48">
+      <stop stop-color="#D9F3E7"/>
+      <stop offset="1" stop-color="#FFF1D5"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0.06" y2="1">
+      <stop stop-color="#FFF4D4"/>
+      <stop offset="1" stop-color="#70BAA9"/>
+    </linearGradient>
+    <linearGradient id="logo" x1="0.15" y1="0" x2="0.75" y2="1">
+      <stop stop-color="#077A67"/>
+      <stop offset="1" stop-color="#003536"/>
+    </linearGradient>
+    <path id="pine" d="M0 0L-3.1 12L-1.6 11L-5 20L-2.7 19L-6 28H6L2.7 19L5 20L1.6 11L3.1 12Z"/>
+  </defs>
+
+  <rect width="1440" height="416" fill="url(#sky)"/>
+  <circle cx="1114" cy="172" r="155" fill="#FFFFFF" opacity=".27"/>
+  <circle cx="1114" cy="172" r="119" fill="#FFFFFF" opacity=".44"/>
+  <circle cx="1114" cy="172" r="83" fill="#FFD38E"/>
+  <circle cx="1114" cy="172" r="72" fill="#FFF0B7"/>
+  <path fill="#427F71" d="M777 111Q794 111 798 124Q806 109 822 109Q807 115 798 131Q791 117 777 111Z
+    M838 77Q850 77 855 86Q861 75 872 75Q861 80 855 92Q848 81 838 77Z
+    M854 132Q864 131 867 138Q871 130 882 130Q872 135 867 143Q862 135 854 132Z"/>
+
+  <!-- La valle e il fiume riprendono il paesaggio della schermata iniziale. -->
+  <path fill="#AACFC1" d="M410 374L645 309L756 251L825 222L882 231L978 165L1052 211L1083 197L1151 221L1203 215L1292 153L1327 166L1400 112L1440 128V380H410Z"/>
+  <path fill="#E5EFDA" d="M927 200L978 165L1023 193L994 182L984 185L971 178L952 192L950 188Z
+    M1246 185L1292 153L1327 166L1400 112L1440 128V138L1412 130L1394 136L1390 129L1357 156L1359 152L1326 174L1293 162L1272 176L1274 171Z"/>
+  <path fill="#79BDAA" d="M474 370C630 326 737 216 865 224C996 232 1064 289 1212 229C1317 186 1386 174 1440 176V380H474Z"/>
+  <path fill="#489C87" d="M511 370Q815 225 944 246C1095 271 1174 266 1288 225Q1375 195 1440 192V380H511Z"/>
+  <path fill="url(#water)" d="M834 258H1440V416H834Z"/>
+
+  <g fill="#368F7A">
+    <path d="M0 350C380 383 573 332 747 268C875 220 935 240 1092 263C1017 275 1013 278 1084 291C1184 310 912 348 1011 416H0Z"/>
+    <path d="M1440 198C1346 209 1266 245 1156 262C1220 276 1267 295 1185 323C1096 353 1111 384 1226 416H1440Z"/>
+    <use href="#pine" transform="translate(875 197) scale(1.95)"/>
+    <use href="#pine" transform="translate(890 213) scale(1.48)"/>
+    <use href="#pine" transform="translate(907 204) scale(1.78)"/>
+    <use href="#pine" transform="translate(930 221) scale(1.12)"/>
+    <use href="#pine" transform="translate(1240 214) scale(1.52)"/>
+    <use href="#pine" transform="translate(1258 204) scale(1.66)"/>
+    <use href="#pine" transform="translate(1272 218) scale(1.06)"/>
+  </g>
+  <path fill="none" stroke="#FFFEDE" stroke-width="4" stroke-linecap="round" opacity=".85"
+    d="M1096 267H1139M1114 276H1158M1068 278H1099M1093 285H1140M1156 289H1180M1127 302H1169M1110 312H1142
+    M1088 331Q1058 339 1048 347M1095 338L1082 342M1064 371Q1079 387 1109 394"/>
+
+  <g fill="#096252">
+    <path d="M0 367C255 398 514 358 724 298C869 257 896 283 1023 297C955 316 861 351 949 391L1000 416H0Z"/>
+    <path d="M1440 238C1358 246 1299 296 1229 318Q1325 312 1440 349Z"/>
+    <use href="#pine" transform="translate(736 249) scale(2.12)"/>
+    <use href="#pine" transform="translate(759 215) scale(3.2)"/>
+    <use href="#pine" transform="translate(779 250) scale(1.8)"/>
+    <use href="#pine" transform="translate(805 224) scale(2.43)"/>
+    <use href="#pine" transform="translate(826 244) scale(1.65)"/>
+    <use href="#pine" transform="translate(1291 232) scale(2.35)"/>
+    <use href="#pine" transform="translate(1313 198) scale(3.4)"/>
+    <use href="#pine" transform="translate(1344 162) scale(4.5)"/>
+    <use href="#pine" transform="translate(1372 203) scale(2.76)"/>
+    <use href="#pine" transform="translate(1411 128) scale(4.97)"/>
+  </g>
+  <g fill="#063C39">
+    <path d="M0 378C216 408 507 389 701 332C893 277 795 359 970 377Q905 396 1000 416H0Z"/>
+    <path d="M1440 264C1350 265 1348 332 1176 358Q1255 368 1291 416H1440Z"/>
+    <use href="#pine" transform="translate(1288 296) scale(2)"/>
+    <use href="#pine" transform="translate(1322 255) scale(3.2)"/>
+    <use href="#pine" transform="translate(1357 220) scale(3.8)"/>
+    <use href="#pine" transform="translate(1387 147) scale(5.8)"/>
+    <use href="#pine" transform="translate(1426 194) scale(4.2)"/>
+  </g>
+
+  <!-- Monogramma e sfumatura dell'icona Android. -->
+  <g transform="translate(91 86)">
+    <rect width="120" height="120" rx="33" fill="url(#logo)"/>
+    <path fill="#32C29F" d="M27 41L50 35V79Q50 85 43 90L27 100Z"/>
+    <path fill="#F6FFF7" d="M27 42Q27 24 44 24H99L89 38Q84 45 76 45H44Q33 45 27 54Z"/>
+    <path fill="#9EFFD5" d="M27 72Q27 55 44 55H82L72 69Q68 75 60 75H44Q33 75 27 84Z"/>
+  </g>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+    <text x="243" y="188" fill="#073738" font-size="118" font-weight="700">FinMate</text>
+    <text x="91" y="284" fill="#18564D" font-size="51">Conti, spese e budget.</text>
+  </g>
+</svg>

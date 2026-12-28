@@ -1,0 +1,108 @@
+/* Moduli comuni */
+.entryForm:not(:where(#mobileSetup)) label,.prefCaption{
+  font-size:14px;line-height:1.4;font-weight:550;letter-spacing:0;color:var(--muted)
+}
+.entryForm:not(:where(#mobileSetup)) input:not(:where([type=checkbox])),.entryForm select{
+  min-height:48px;max-width:100%;font-family:inherit;font-size:16px;line-height:1.35;
+  color:var(--ink);font-weight:450;letter-spacing:0;
+  background-color:var(--paper);border:1px solid var(--edge);border-radius:13px;
+  padding-inline:13px;scroll-margin-block:76px 20px
+}
+.entryForm:not(:where(#mobileSetup)) input:focus,.entryForm select:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px var(--mint)
+}
+.entryForm .amount input:not([type=password]){height:60px;font-size:27px;font-weight:650;letter-spacing:-.6px}
+.entryForm .amount input::placeholder{font-size:23px;font-weight:500;letter-spacing:-.4px}
+.entryForm:not(:where(#mobileSetup)) .action,
+.entryForm .remember,.entryForm .segments button,#analysisFilters .action{
+  min-height:48px;line-height:1.35;overflow-wrap:anywhere
+}
+.entryForm:not(:where(#mobileSetup)) .action{
+  padding-block:12px;border-radius:14px;font-size:16px;font-weight:600;letter-spacing:0
+}
+.entryForm .remember{color:var(--ink);cursor:pointer}
+.entryForm .segments button{padding:7px 3px}
+.entryForm:not(:where(#mobileSetup)) #entryError:empty{display:none}
+
+/* Il chevron è disegnato con due tratti CSS. Nessuna risorsa da caricare. */
+.entryForm select,#analysisFilters select{
+  --chevron:linear-gradient(45deg,transparent 39%,var(--muted) 40% 60%,transparent 61%) right 20px center/7px 7px no-repeat,
+            linear-gradient(-45deg,transparent 39%,var(--muted) 40% 60%,transparent 61%) right 14px center/7px 7px no-repeat;
+  -webkit-appearance:none;appearance:none;cursor:pointer;text-overflow:ellipsis;
+  padding-right:42px;border-color:var(--line);background:var(--chevron),var(--soft)
+}
+.entryForm select:disabled{color:var(--muted);background:var(--soft);cursor:default;padding-right:13px}
+#analysisFilters input,#analysisFilters select{font-size:16px;min-height:48px}
+@media(max-width:399px){
+  #analysisFilters label:has(select){grid-column:1/-1}
+  #analysisFilters .action{padding-inline:6px;font-size:15px}
+}
+
+/* Il testo dei mesi resta centrato anche quando il WebView riserva spazio all’icona nativa. */
+.analysisPeriod .round{width:48px;height:48px}
+#analysisMonth,#budgetMonth,#budgetDate{
+  -webkit-appearance:none;appearance:none;position:relative;min-width:0;height:48px;
+  font-family:inherit;line-height:1.35;font-size:16px;font-weight:600;
+  color:var(--ink);padding-inline:4px;text-align:center;text-align-last:center;
+  border-radius:14px;cursor:pointer;border:1px solid var(--line);background:var(--soft)
+}
+:is(#analysisMonth,#budgetMonth,#budgetDate)::-webkit-date-and-time-value{text-align:center;margin:auto}
+:is(#analysisMonth,#budgetMonth,#budgetDate)::-webkit-datetime-edit{text-align:center;padding:0}
+:is(#analysisMonth,#budgetMonth,#budgetDate)::-webkit-calendar-picker-indicator{
+  position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;opacity:0
+}
+
+/* Impostazioni */
+#settingsPanel{margin:0;overflow-wrap:anywhere}
+.prefGroup{min-width:0}
+.prefGroup+.prefGroup,#security{
+  border-top:1px solid var(--line);margin-top:var(--space-4);padding-top:var(--space-4)
+}
+.prefHeading{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:650;line-height:1.35;letter-spacing:-.35px}
+.prefHeading svg{width:21px;height:21px;color:var(--accent)}
+#prefAppearance{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--space-3);padding-top:var(--space-2)}
+@media(min-width:380px){#prefAppearance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#prefAppearance .prefHeading,#prefAppearance label:first-of-type{grid-column:1/-1}
+#prefAppearance label{min-width:0}
+#prefAccent{
+  --swatch:#128264;
+  background:radial-gradient(circle closest-side,var(--swatch) 91%,transparent 100%) 13px center/16px 16px no-repeat,
+             var(--chevron),var(--soft);padding-left:37px
+}
+#prefAccent[data-color=blue]{--swatch:#3277d4}
+#prefAccent[data-color=plum]{--swatch:#a25fb4}
+#prefAccent[data-color=orange]{--swatch:#db712b}
+.prefCaption{margin:var(--space-3) 0 var(--space-1)}
+#prefOrder{border:1px solid var(--line);border-radius:16px;padding:0 5px 0 13px}
+#settingsPanel .prefRow{min-height:56px;gap:6px}
+.prefRow>span{font-size:15px;font-weight:550}
+#prefOrder .row{gap:0}
+#prefOrder .round{width:48px;height:48px;background:transparent;color:var(--accent);border-radius:13px;outline-offset:-3px}
+#prefOrder .round:disabled{color:var(--muted);opacity:.38}
+#prefOrder .round:active:not(:disabled){background:var(--mint)}
+#prefOrder .round:first-child svg{transform:rotate(180deg)}
+#settingsPanel .remember{margin-top:var(--space-1);justify-content:space-between;font-size:15px;font-weight:500;color:var(--ink)}
+#settingsPanel #prefPrivate{
+  -webkit-appearance:none;appearance:none;cursor:pointer;width:48px;height:28px;padding:3px;
+  border-radius:20px;border:1px solid var(--edge);background:var(--soft)
+}
+#prefPrivate::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--muted)}
+#settingsPanel #prefPrivate:checked{background:var(--accent);border-color:var(--accent)}
+#prefPrivate:checked::before{transform:translateX(20px);background:var(--on-accent)}
+#settingsPanel #prefPrivate:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#prefHint:empty{display:none}
+#prefHint{margin-top:var(--space-2);color:var(--accent);font-size:14px}
+#prefReset{background:transparent;color:var(--accent);margin-top:4px}
+#lockBadge{margin-left:auto;border-radius:20px;background:var(--soft);color:var(--muted);
+  padding:5px 10px;font-weight:600;font-size:13px;letter-spacing:0;text-align:center}
+#lockBadge[data-state=on]{background:var(--plus-bg);color:var(--plus)}
+#lockBadge[data-state=unavailable]{background:var(--warn-bg);color:var(--warn)}
+#lockLabel,#lockInfo{margin-top:var(--space-2);font-size:14px;line-height:1.5}
+#lockInfo{color:var(--muted)}
+#lockToggle{min-height:48px;font-size:16px}
+@media(max-width:350px){
+  #securityTitle{flex-wrap:wrap;row-gap:6px}
+  #lockBadge{margin-left:31px}
+  #analysisMonth,#budgetMonth{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){#prefPrivate::before{transition:transform .15s ease}}

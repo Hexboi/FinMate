@@ -1,0 +1,23 @@
+#splitEditor .splitSummary{position:sticky;top:0;z-index:1;background:var(--surface);padding:12px 0;gap:6px;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+#splitRemaining,.partLink{color:var(--accent)}
+#splitRemaining.over{color:var(--danger)}
+.splitPart{min-width:0;border:1px solid var(--line);border-radius:16px;margin-top:var(--space-3);padding:0 var(--space-3) var(--space-3)}
+.splitPart .spread{border-bottom:1px solid var(--line)}
+.partLink{min-height:44px;font-weight:600;font-size:14px;padding:4px 2px}
+.partLink:disabled{opacity:.5}
+.partMoney{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-2)}
+.splitPart select,.categoryPicker select,.partMoney input,.partPeers input{min-width:0;max-width:100%;text-overflow:ellipsis}
+.splitPart label,.categoryPicker label,.partMoney label{min-width:0}
+.splitPart .partPeers .sub{line-height:1.45}
+.splitBadge{background:var(--mint);color:var(--accent);font-weight:700}
+.entryForm .partAmount{font-variant-numeric:tabular-nums}
+#splitEditor .sub,.pair b,#categoryList button{overflow-wrap:anywhere}
+@media(max-width:420px){.shortcuts button{flex-direction:column;gap:4px;padding:9px 3px;font-size:13px}}
+
+.pair.splitCategory{flex-wrap:wrap;gap:6px 12px}
+.splitCategory>span{
+  display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:8px;
+  min-width:0;flex:1 1 11em;overflow-wrap:anywhere;line-height:1.4
+}
+.splitCategory .catIcon{width:26px;height:26px;border-radius:8px}
+.splitCategory>b{max-width:100%;margin-inline-start:auto;font-variant-numeric:tabular-nums}

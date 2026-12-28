@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinMate · ID applicazione</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f2f4ff;color:#101939;font:17px/1.45 system-ui;padding:24px 18px;max-width:510px}
+small{font-weight:750;color:#4937ae;letter-spacing:.07em}h1{font-size:27px;line-height:1.16}main{background:white;border-radius:20px;padding:20px;box-shadow:0 6px 24px #1720680b}
+input,button{width:100%;border-radius:12px;padding:12px;margin:6px 0 10px}
+input{background:#f9faff;color:#151c3c;border:1px solid #aaaede;font-size:16px}
+button{color:white;border:0;background:#4937ae;font:bold 17px system-ui}output{display:block;font-size:15px}
+</style>
+<small>FINMATE · USB</small>
+<h1>ID applicazione Enable Banking</h1>
+<p>Copia l’ID della tua applicazione. Puoi copiarlo anche prima dell’attivazione.</p>
+<main><input readonly aria-label="ID applicazione" value="{{id}}">
+<button type="button">Copia ID applicazione</button>
+<output aria-live="polite"></output></main>
+<p>Dopo aver collegato almeno un conto nel pannello Enable Banking, torna in FinMate. Tocca <b>Ho creato l’applicazione</b>, incolla l’ID e scegli <b>Verifica applicazione</b>.</p>
+<script>
+const field=document.querySelector('input'),statusText=document.querySelector('output');
+document.querySelector('button').onclick=async()=>{
+  try{await navigator.clipboard.writeText(field.value);statusText.textContent='Copiato. Incollalo nella schermata di FinMate.';}
+  catch{field.select();statusText.textContent='Tieni premuto sull’ID e scegli Copia.';}
+};
+</script></html>

@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>FinMate</title>
+<style>
+:root{--ink:#122f30;--muted:#586d6b;--green:#006954;--mint:#d8f4e8;--line:#e1e9e5;--paper:#f5f7f5;--warn:#94510f;--shadow:0 2px 6px #193b3010;color:var(--ink);background:var(--paper);font:16px/1.35 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,h1,h2,h3,p{margin:0}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0;min-width:0}
+button{cursor:pointer;touch-action:manipulation}
+button:active{opacity:.74}
+button:focus-visible,.find:focus-within{outline:2px solid #228a78;outline-offset:3px}
+svg{display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.wrap{max-width:620px;margin:auto;padding:0 clamp(16px,4.6vw,26px) 28px}
+.row,.spread,header{display:flex;align-items:center;gap:10px}
+.spread,header{justify-content:space-between}
+header{height:74px}
+h1{font-size:21px;letter-spacing:-.9px;white-space:nowrap;font-weight:750}
+h2{font-size:22px;letter-spacing:-.8px;line-height:1.2}
+h3{font-size:16px;letter-spacing:-.3px}
+small,.secondary{color:var(--muted);font-size:13px}
+#sync{gap:7px;min-height:44px;font-size:12px;font-weight:550;color:var(--green)}
+.dot{width:7px;height:7px;background:#1fa279;border-radius:100%;flex-shrink:0;box-shadow:0 0 0 4px #dcefe5}
+[data-tone=warn],#sync[data-tone=warn]{color:var(--warn)}
+[data-tone=warn] .dot{background:#c27223;box-shadow:0 0 0 4px #ffebcf}
+[data-tone=quiet],#sync[data-tone=quiet]{color:var(--muted)}
+[data-tone=quiet] .dot{background:#879c96;box-shadow:0 0 0 4px #e6ebe7}
+.hero{border-radius:24px;position:relative;overflow:hidden;isolation:isolate}
+.round{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#eef3f1;flex-shrink:0}
+.cash{font-weight:650;letter-spacing:-.45px;white-space:nowrap;line-height:1.2}
+#total{font-size:clamp(34px,10.6vw,46px);letter-spacing:-1.55px;font-weight:650;margin:0}
+#total .decimal{font-size:.77em;letter-spacing:-1px}
+#total .euro{font-size:.75em;letter-spacing:0}
+.badge{display:grid;place-items:center;height:35px;width:35px;flex-shrink:0;background:var(--mint);color:var(--green);border-radius:11px}
+.badge.tasca{background:#e8eafb;color:#4658a1}
+.badge.tr{background:#fff1df;color:#94510f}
+.ledger{margin-top:24px;min-width:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:12px}
+#filter{flex-shrink:0;display:flex;align-items:center;gap:6px;min-height:42px;border-radius:30px;font-weight:600;color:var(--green);font-size:13px;padding:0 11px;background:#e3f0eb}
+#filter[aria-pressed=true]{color:white;background:#076355}
+.find{display:flex;align-items:center;gap:10px;min-height:47px;margin:16px 0 0;padding-left:14px;border-radius:15px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+input{flex:1;color:var(--ink);width:100%;outline:none;font-size:16px}
+input::placeholder{font-size:15px;color:#6b7c79}
+input::-webkit-search-cancel-button{display:none}
+#clear{display:grid;place-items:center;width:44px;height:44px}
+.group{margin:21px 0 8px 2px;color:var(--muted);font-weight:550;font-size:13px;letter-spacing:0}
+.block{padding:0 14px;background:#fff;border-radius:19px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.tx{display:grid;align-items:center;text-align:left;width:100%;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;padding:15px 0}
+.tx+.tx,.pair+.pair,.choice+.choice{border-top:1px solid #e8eeea}
+.tx .badge,.detail .badge{color:#365351;background:#edf2f0;border-radius:50%;width:39px;height:39px}
+.tx .in,.detail .in{color:var(--green);background:#dff7eb}
+.tx .transfer,.detail .transfer{background:#e1eeef;color:#186268}
+.tx .possible,.detail .possible{background:#fff1df;color:#94510f}
+.tx .route{white-space:normal;line-height:1.26}
+.positive{color:var(--green)}
+.tx .cash{font-size:15px}
+.tx strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:550;letter-spacing:-.2px}
+.tx small{display:block;font-size:12px;margin-top:3px}
+.empty{text-align:center;padding:29px 12px}
+.empty .badge{margin:0 auto 13px;border-radius:17px;width:51px;height:51px}
+.empty p{max-width:31ch;margin:6px auto 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.backdrop{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:5;background:#0b262959}
+.sheet{max-height:91%;overflow:auto;overscroll-behavior:contain;background:white;padding:10px 21px calc(24px + env(safe-area-inset-bottom));border-radius:27px 27px 0 0;width:min(100%,520px);box-shadow:0 -8px 35px #0f312b12}
+.sheet::before{content:"";display:block;width:40px;height:4px;background:#d6e0db;border-radius:8px;margin:0 auto 14px}
+.sheet h2{font-size:20px}
+.detail{margin:18px 0 24px;text-align:center;overflow-wrap:anywhere}
+.detail h3{margin:12px 0 7px;font-size:18px}
+.detail .cash{font-size:28px;display:block}
+.detail .badge{margin:auto;height:48px;width:48px}
+.pair{font-size:14px;gap:14px;padding:13px 0;color:var(--muted)}
+.pair b{font-weight:550;text-align:right;color:var(--ink)}
+.action{width:100%;margin-top:18px;background:var(--green);color:white;border-radius:15px;font-weight:600;padding:14px}
+.choice{padding:16px 3px;width:100%;font-size:16px}
+.choice[aria-pressed=true]{color:var(--green);font-weight:650}
+.note.renew{color:var(--warn);background:#fff2dc}
+.note{margin:10px 0 0;padding:12px;background:var(--paper);border-radius:13px;font-size:13px;line-height:1.55;color:var(--muted)}
+@media(max-width:365px){
+  header{height:66px}.row{gap:7px}h1{font-size:19px}
+  .block{padding:0 10px}.tx{gap:8px}.tx .badge{width:32px;height:32px}.tx .cash,.tx strong{font-size:14px}
+  .sub{max-width:170px}.ledger h2{font-size:20px}
+}
+@media(min-width:660px){
+  .backdrop{align-items:center;padding:16px}.sheet{border-radius:26px;padding:24px 27px}
+  .sheet::before{display:none}
+}
+@media(min-width:850px){
+  #total{font-size:43px}
+}
+@media(hover:hover){.block:hover{border-color:#b9d1c6}.tx:hover strong,.choice:hover{color:var(--green)}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:appear .18s ease-out}@keyframes appear{from{transform:translateY(12px);opacity:.7}}}
+.badge.satispay{color:#b4374a;background:#ffe9ed}
+.badge.cash{color:#32703e;background:#e4f4dc}
+.secondaryAction,.danger{background:#e8f4ef;color:var(--green);margin-top:9px}
+.danger{background:#fff0ee;color:#aa3235}
+.entryForm{margin-top:17px}
+.entryForm label{display:block;color:var(--muted);font-size:13px;font-weight:550;margin-top:14px}
+.entryForm input,.entryForm select{display:block;margin:6px 0 0;border-radius:13px;background:#f6f9f7;width:100%;height:48px;min-width:0;padding:0 12px;font:400 16px system-ui;color:var(--ink);border:1px solid #d6e5df;outline:none}
+.entryForm input:focus,.entryForm select:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--mint)}
+.entryForm input[type=date]{-webkit-appearance:none;text-align:left}
+.catIcon{font:18px/1 system-ui;width:29px;height:29px;border-radius:10px}
+#categoryValue{text-align:right;font-size:14px;min-width:0}
+#categoryValue small{display:block;margin-top:3px}
+#categoryList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:13px}
+#categoryList button{gap:7px;text-align:left;font-size:13px;font-weight:550;min-height:48px;padding:7px;border-radius:14px;border:1px solid var(--line);overflow-wrap:anywhere}
+#categoryList [aria-pressed=true]{color:var(--green);background:#effaf5;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.entryForm .remember{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:9px;color:var(--ink);font-size:14px}
+.entryForm #categoryRemember{margin:0;padding:0;flex:none;width:20px;height:20px;accent-color:var(--green);border-radius:4px}
+#categoryTitle{overflow-wrap:anywhere;font-weight:550}
+@media(max-width:350px){#categoryList{grid-template-columns:1fr}}
+.entryForm .amount input{font-size:29px;font-weight:600;letter-spacing:-.8px;height:60px}
+.segments{display:flex;padding:4px;gap:3px;background:#edf3f0;border-radius:15px}
+.segments button{flex:1;min-height:41px;border-radius:12px;font-size:14px;font-weight:600;color:var(--muted)}
+.segments [aria-pressed=true]{color:var(--green);background:white;box-shadow:0 1px 5px #1c473a1a}
+#entryError,#walletIssue,#bankIssue{margin-top:12px;color:#913823;font-size:14px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);max-width:90%;background:#092f2e;color:white;font-size:14px;z-index:6;border-radius:16px;padding:13px 21px;box-shadow:0 4px 18px #04303033;pointer-events:none;white-space:nowrap}
+button:disabled{opacity:.55}
+@media(max-width:365px){#filter{padding:0 8px;max-width:57%}.pair{flex-wrap:wrap}}
+/* analysis.css */
+/* budget-ui.css */
+#security{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+#security .note{margin-top:8px}
+#lockToggle{min-height:46px;border-radius:14px;background:var(--mint);color:var(--green);font-weight:600;margin-top:12px;padding:8px 14px;width:100%}
+#lockToggle:disabled{opacity:.65}
+/* theme.css */
+/* mobile.css */
+/* catalog.css */
+/* split-ui.css */
+/* wallets.css */
+/* investment.css */
+/* navigation.css */
+/* controls.css */
+/* choices.css */
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M2 9h20L12 3 2 9Zm0 12h20M4 18h16M6 12v4m6-4v4m6-4v4"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></symbol>
+<symbol id="i-tr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M16 7.6C8.8 3.9 6.2 18 14 17l2-.5M7 10.5h7M7 13.5h6"/></symbol>
+<symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></symbol>
+<symbol id="i-possible" viewBox="0 0 24 24"><path d="M5 8h14l-4-4M9 12l-4 4 4 4M5 16h6M15 16h.1M19 16h.1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2.4"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="3"/><circle cx="12" cy="11.5" r="3"/><path d="M5 11.5h.2M18.8 11.5h.2M6 21h12"/></symbol>
+<symbol id="i-invest" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 8V7a2 2 0 0 1 1.6-2l11-2.2a1.2 1.2 0 0 1 1.4 1.1V7m4 8v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3m0 0h-4a2 2 0 0 0 0 4h4z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c4.8-9 15.2-9 20 0-4.8 9-15.2 9-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-hidden" viewBox="0 0 24 24"><path d="m3 3 18 18M9.5 5.7a11 11 0 0 1 12.5 6.3 14 14 0 0 1-2.5 3.2M6 7a14 14 0 0 0-4 5c3.5 6 9.5 8.6 15 5M10 10a3 3 0 0 0 4 4"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M18 6 6 18M6 8v10h10"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+<symbol id="i-zero" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-restore" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 5v6l10 10 8-8L11 3H5a2 2 0 0 0-2 2Z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 21 3"/></symbol>
+<symbol id="i-filters" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19v-5m7 5V5m7 14V9" stroke-width="3"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" stroke-width="2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6m-6 4h4"/></symbol>
+</defs>
+</svg>
+<div class="wrap">
+<header id="mainHeader">
+  <div class="row"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true" style="stroke:none"><defs><linearGradient id="piega" x1="0.15" y1="0" x2="0.75" y2="1"><stop stop-color="#077A67"/><stop offset="1" stop-color="#003536"/></linearGradient></defs><rect width="120" height="120" rx="30" fill="url(#piega)"/><path fill="#32C29F" d="M27 41L50 35V79Q50 85 43 90L27 100Z"/><path fill="#F6FFF7" d="M27 42Q27 24 44 24H99L89 38Q84 45 76 45H44Q33 45 27 54Z"/><path fill="#9EFFD5" d="M27 72Q27 55 44 55H82L72 69Q68 75 60 75H44Q33 75 27 84Z"/></svg><h1>FinMate</h1></div>
+  <button id="sync" class="row" aria-haspopup="dialog"><span class="dot"></span><span id="syncText"></span><svg width="15" height="15" aria-hidden="true"><use href="#i-right"/></svg></button>
+  <button id="settings" class="round" aria-haspopup="dialog" aria-label="Impostazioni di FinMate" disabled><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+</header>
+<p id="mobileBanner" role="status" hidden></p>
+<main>
+  <div id="home">
+  <section class="overview" aria-label="Riepilogo dei conti">
+    <div class="hero">
+      <svg class="art" viewBox="0 0 360 160" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--horizon)"/>
+          </linearGradient>
+          <linearGradient id="stream" x2="0" y2="1">
+            <stop stop-color="var(--foam)"/><stop offset="1" stop-color="var(--water)"/>
+          </linearGradient>
+          <path id="pine" d="M0 0-3.1 12-1.6 11-5 20-2.7 19-6 28H6L2.7 19 5 20 1.6 11 3.1 12Z"/>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H360V94H0Z"/>
+        <g fill="var(--sun)">
+          <circle cx="266" cy="59" r="44" opacity=".14"/><circle cx="266" cy="59" r="32" opacity=".22"/>
+          <circle cx="266" cy="59" r="20"/>
+        </g>
+        <path fill="var(--foam)" opacity=".54" d="M298 38q3-4 9-4t10-4q7-4 13 3 12-1 16 5Zm-117 9q6-5 14-4 9-11 20-2 9-1 15 6Z"/>
+        <path stroke="var(--deep)" stroke-width="1.5" opacity="var(--birds)" d="M221 27q4-1 7 3 2-4 6-5m1 11q3 0 5 2 2-3 5-3m-37-15q3 0 5 2 2-3 5-3"/>
+        <path stroke="var(--sun)" stroke-width="2" opacity="var(--stars)" d="M225 21h.1M212 39h.1M245 11h.1M305 23h.1M324 13h.1M340 28h.1M202 17h.1M287 17h.1"/>
+        <path fill="var(--ridge)" d="M80 82 155 63 182 68 204 58 228 71 240 67 259 76 274 74 298 60 308 62 335 46 360 54V98H80Z"/>
+        <path fill="var(--foam)" opacity=".36" d="M307 62 335 46 347 50 337 51 334 54 330 53 323 58 320 57Z"/>
+        <path fill="var(--water)" d="M75 65Q174 39 230 75T360 56V95H75Z"/>
+        <path fill="var(--bright)" opacity=".55" d="M100 61Q167 56 203 77T273 85C311 80 325 53 360 67V99H100Z"/>
+        <path fill="url(#stream)" d="M96 87H360V160H96Z"/>
+        <path fill="var(--sun)" opacity=".75" d="M246 89h38l-8 1.5h-24Zm10 4h17l5 1h-25zm5 4h16l-3 1.5h-22zm9 4h13l-4 1h-11Z"/>
+        <g fill="var(--bank)">
+          <path d="M70 76C174 54 198 88 250 89L231 93C211 97 283 99 268 106S156 130 225 160H70Z"/>
+          <path d="M360 73C330 72 319 85 290 88L263 92C287 94 323 99 303 109S220 123 295 160H360Z"/>
+          <use href="#pine" transform="translate(326 66) scale(.6)"/><use href="#pine" transform="translate(334 61) scale(.8)"/>
+          <use href="#pine" transform="translate(316 73) scale(.37)"/><use href="#pine" transform="translate(311 74) scale(.42)"/>
+          <use href="#pine" transform="translate(203 65) scale(.78)"/><use href="#pine" transform="translate(212 71) scale(.64)"/>
+        </g>
+        <path stroke="var(--foam)" stroke-width="1.5" opacity=".7" d="M233 128q8-5 26-9m-4 4 8-2m24-10 7-2m-56 26 6 6m5 1 11 7"/>
+        <g fill="var(--forest)">
+          <path d="M360 83Q343 86 319 108T277 127C301 127 324 122 360 117ZM60 106C187 80 189 99 248 105L198 118C148 132 191 152 215 160H60Z"/>
+          <use href="#pine" transform="translate(349 45) scale(1.7)"/><use href="#pine" transform="translate(339 62) scale(1.18)"/>
+          <use href="#pine" transform="translate(357 60) scale(1.12)"/><use href="#pine" transform="translate(329 77) scale(.86)"/>
+          <use href="#pine" transform="translate(322 85) scale(.68)"/><use href="#pine" transform="translate(310 97) scale(.54)"/>
+          <use href="#pine" transform="translate(184 58) scale(1.6)"/><use href="#pine" transform="translate(195 75) scale(1.1)"/>
+        </g>
+        <g fill="var(--near)">
+          <path d="M360 93Q337 103 312 123T271 138Q296 140 324 160H360Z"/>
+          <use href="#pine" transform="translate(357 55) scale(2.4)"/><use href="#pine" transform="translate(344 85) scale(1.5)"/>
+          <use href="#pine" transform="translate(331 96) scale(1.45)"/><use href="#pine" transform="translate(318 108) scale(.9)"/>
+        </g>
+      </svg>
+      <div class="row balanceLabel"><span id="caption">Saldo totale</span><button id="eye" class="round"></button></div>
+      <div id="total" class="cash"></div>
+    </div>
+    <p id="bankIssue" role="alert" hidden>Dati non disponibili. Verifica lo stato in Sincronizzazione.</p>
+    <p id="walletIssue" role="alert" hidden>Portafogli non disponibili. Scrittura sospesa per proteggere i dati. Riapri FinMate.</p>
+  </section>
+    <nav id="menu" aria-label="Sezioni">
+      <button id="manageWallets" aria-haspopup="dialog" disabled>
+        <span class="badge"><svg width="22" height="22" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+        <span class="menuText"><b>Gestione portafogli</b></span><svg width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <button id="openLedger" aria-controls="ledger">
+        <span class="badge"><svg width="22" height="22" aria-hidden="true"><use href="#i-transfer"/></svg></span>
+        <span class="menuText"><b>Movimenti</b></span><svg width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <button id="catalog" aria-haspopup="dialog" disabled>
+        <span class="badge"><svg width="22" height="22" aria-hidden="true"><use href="#i-tag"/></svg></span>
+        <span class="menuText"><b>Categorie</b></span><svg width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <button id="budgets" aria-haspopup="dialog" disabled>
+        <span class="badge"><svg width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg></span>
+        <span class="menuText"><b>Budget</b><small id="budgetAlert" aria-live="polite" hidden></small></span><svg width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <button id="analysis" aria-haspopup="dialog">
+        <span class="badge"><svg width="22" height="22" aria-hidden="true"><use href="#i-chart"/></svg></span>
+        <span class="menuText"><b>Analisi</b></span><svg width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+    </nav>
+  </div>
+  <section id="ledger" class="ledger" aria-labelledby="heading" hidden>
+    <div class="ledgerBar">
+    <div class="row pageTitle">
+      <button class="round" id="returnHome" aria-label="Torna alla pagina principale"><svg width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <h2 id="heading" tabindex="-1">Movimenti</h2>
+      <button class="round" id="ledgerEye"></button>
+      <button class="round" id="ledgerAdd" aria-label="Registra movimento" aria-haspopup="dialog" disabled><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+    <div class="spread">
+      <p class="sub" id="period" aria-live="polite">Storico disponibile</p>
+      <button id="filter" aria-haspopup="dialog"><span id="filterText">Tutti i conti</span><svg width="16" height="16" aria-hidden="true"><use href="#i-down"/></svg></button>
+    </div>
+    <div class="find"><svg width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="query" type="search" aria-label="Cerca movimento, categoria o sottocategoria" placeholder="Cerca movimento o categoria" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button id="clear" hidden aria-label="Cancella ricerca"><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    </div>
+    <button id="cardDuplicates" class="spread" aria-haspopup="dialog" hidden>
+      <span>Doppioni</span><span class="row"><span id="pairCount"></span><svg width="16" height="16" aria-hidden="true"><use href="#i-down"/></svg></span>
+    </button>
+    <div id="movements"></div>
+  </section>
+</main>
+</div>
+<div class="backdrop" id="backdrop" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="spread" id="sheetHead"><h2 id="sheetTitle"></h2><button class="round" id="close" aria-label="Chiudi"><svg width="22" height="22" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div id="sheetBody"></div>
+  </section>
+</div>
+<div id="toast" role="status" hidden></div>
+<template id="entryTemplate">
+  <form class="entryForm" autocomplete="off" novalidate>
+    <div class="segments" role="group" aria-label="Tipo di movimento">
+      <button type="button" data-kind="out">Uscita</button>
+      <button type="button" data-kind="in">Entrata</button>
+      <button type="button" data-kind="transfer">Giroconto</button>
+    </div>
+    <label class="amount">Importo in euro<input id="amount" type="text" inputmode="decimal" placeholder="0,00" maxlength="24" required></label>
+    <label>Portafoglio<select id="wallet"></select></label>
+    <label id="destination" hidden>Verso<select id="toWallet"></select></label>
+    <label>Descrizione <input id="description" placeholder="Es. Pranzo" maxlength="200"></label>
+    <label>Data<input id="date" type="date" required></label>
+    <div role="alert" id="entryError"></div>
+    <button class="action" type="submit">Salva movimento</button>
+  </form>
+</template>
+<script id="ledgerCore">
+'use strict';
+/* manual.js */
+/* subicons.js */
+/* categories.js */
+/* category-defaults.js */
+/* transfers.js */
+/* splits.js */
+/* duplicates.js */
+/* investments.js */
+/* trade-plan.js */
+/* stats.js */
+/* budgets.js */
+function beforeDuplicates(data,banks=bankAccounts) {
+  if(!data)return banks;
+  data=Investments.prepare(data);
+  const raw=banks.concat(Manual.accounts(data));
+  return TradePlan.apply(data,Splits.apply(data,Transfers.apply(data,raw)));
+}
+function projectedAccounts(data,banks=bankAccounts) {
+  return data?CardDuplicates.apply(data,beforeDuplicates(data,banks)):banks;
+}
+function syncedBudgetIds(data,banks,month){
+  return Budgets.over(Budgets.rows(data,projectedAccounts(data,banks),month));
+}
+</script>
+<script>
+'use strict';
+/* app-locale */
+/* catalog-i18n.js */
+/* duplicate-i18n.js */
+/* investment-i18n.js */
+/* transfer-i18n.js */
+/* i18n.js */
+/* links.js */
+const $ = id => document.getElementById(id);
+let labels=Manual.names();
+const types = {CLAV:L('Disponibile'),ITBD:L('Contabile'),ITAV:L('Disponibile'),CLBD:L('Contabile'),FWAV:L('Disponibile'),TR_AVAILABLE:L('Disponibile'),TR_CURRENT:L('Contabile')};
+const statusText = {manual:L('Manuale'),ok:L('Sincronizzato'),waiting:L('In attesa'),unlinked:L('Da collegare'),expired:L('Accesso scaduto'),error:L('Errore di sincronizzazione'),limited:L('Limite della banca')};
+const dateLabels = {contabile:L('Data contabile'),operazione:L('Data operazione'),valuta:L('Data valuta')};
+const number = new Intl.NumberFormat(appLocale,{minimumFractionDigits:2,maximumFractionDigits:2});
+const stampFormat = new Intl.DateTimeFormat(appLocale,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dayFormat = new Intl.DateTimeFormat(appLocale,{day:'numeric',month:'long',year:'numeric'});
+const timeFormat = new Intl.DateTimeFormat(appLocale,{hour:'2-digit',minute:'2-digit'});
+let accounts = [], filter = '', privateMode = true, previousFocus;
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const svgNode = tag => document.createElementNS('http://www.w3.org/2000/svg',tag);
+function icon(name,size=20) {
+  const svg = svgNode('svg'), use = svgNode('use');
+  svg.setAttribute('width',size);
+  svg.setAttribute('height',size);
+  svg.setAttribute('aria-hidden','true');
+  use.setAttribute('href','#i-'+name);
+  svg.append(use);
+  return svg;
+}
+function badge(kind) {
+  const account=walletBadge(kind);
+  if(account)return account;
+  const chip = el('span','badge '+kind);
+  chip.append(icon(kind==='bcc'?'bank':kind==='tasca'?'card':/^w\d+$/.test(kind)?'wallet':kind));
+  return chip;
+}
+function button(cls, action, ...children) {
+  const node = el('button',cls);
+  node.onclick = action;
+  node.append(...children);
+  return node;
+}
+function when(iso) {
+  const date = iso && new Date(iso);
+  return date && Number.isFinite(date.getTime()) ? date : null;
+}
+function sameDay(a,b) { return a.toDateString()===b.toDateString(); }
+function day(iso,relative=false) {
+  const d = when(iso && iso+'T12:00:00');
+  if (!d) return L('Data non disponibile');
+  if (!relative) return dayFormat.format(d);
+  const today = new Date();
+  if (sameDay(d,today)) return L('Oggi');
+  today.setDate(today.getDate()-1);
+  if (sameDay(d,today)) return L('Ieri');
+  return d.toLocaleDateString(appLocale,{weekday:'long',day:'numeric',month:'long'});
+}
+function stamp(iso) {
+  const d = when(iso);
+  return d ? stampFormat.format(d) : L('Non disponibile');
+}
+function state(a) {
+  const until = when(a.validUntil);
+  if (a.status!=='unlinked' && until && until<=new Date()) return 'expired';
+  return statusText[a.status] ? a.status : 'waiting';
+}
+const syncLabel = (a,reading=Mobile.reading?.(a.id)) => reading?.text || statusText[state(a)];
+/* mobile.js */
+const renewalHint=names=>L('Rinnova il consenso per ')+names+L(' in Sincronizzazione.');
+const problematic = a => ['expired','error','limited'].includes(state(a)) || (state(a)==='waiting' && !!a.validUntil);
+function renewal(a) {
+  if (a.manual || state(a)==='unlinked') return '';
+  if (state(a)==='expired') return L('Consenso scaduto');
+  const until=when(a.validUntil);
+  if (!until) return '';
+  const days=Math.ceil((until-Date.now())/86400000);
+  if (days<=7) return days<=1?L('Consenso in scadenza entro 24 ore'):L('Consenso in scadenza entro ')+days+L(' giorni');
+  return '';
+}
+function money(node, amount, signed=false) {
+  node.replaceChildren();
+  if (!Number.isSafeInteger(amount?.cents)) { node.textContent='—'; return; }
+  if (privateMode) { node.textContent='••••••'; return; }
+  const formatted=number.format(Math.abs(amount.cents)/100);
+  const prefix = amount.cents<0 ? '−' : signed && amount.cents>0 ? '+' : '';
+  node.append(el('span','',prefix+formatted.slice(0,-3)), el('span','decimal',formatted.slice(-3)),
+    el('span','euro','\u00a0'+(amount.currency==='EUR'?'€':amount.currency)));
+  if (signed && amount.cents>0) node.classList.add('positive');
+}
+function fitAmounts() {
+  for (const n of document.querySelectorAll('#total,.detail .cash')) {
+    n.style.fontSize='';
+    if (n.clientWidth && n.scrollWidth>n.clientWidth)
+      n.style.fontSize=Math.floor(parseFloat(getComputedStyle(n).fontSize)*n.clientWidth/n.scrollWidth)+'px';
+  }
+}
+function summary() {
+  const banner=$('mobileBanner');
+  banner.hidden=!Mobile.demo?.();
+  banner.textContent=banner.hidden?'':L('Demo · Conti bancari simulati in sola lettura. I dati manuali restano salvati.');
+  const valid = accounts.filter(a=>a.balance?.currency==='EUR' && Number.isSafeInteger(a.balance.cents));
+  const partial = valid.length>0 && (valid.length<accounts.length || !$('walletIssue').hidden || !$('bankIssue').hidden);
+  const stale = accounts.some(problematic);
+  $('caption').textContent=!valid.length?L('Saldo in attesa'):partial?L('Saldo parziale'):L('Saldo totale');
+  money($('total'),valid.length ? {cents:valid.reduce((sum,a)=>sum+a.balance.cents,0),currency:'EUR'} : null);
+  for(const key of ['eye','ledgerEye']){
+    $(key).replaceChildren(icon(privateMode?'hidden':'eye',22));
+    $(key).setAttribute('aria-label',privateMode?L('Mostra gli importi'):L('Nascondi gli importi'));
+  }
+  const times = accounts.map(a=>when(a.updatedAt)).filter(Boolean);
+  const last = times.length && new Date(Math.max(...times));
+  const expired = accounts.some(a=>state(a)==='expired');
+  const limited=accounts.some(a=>(Mobile.reading?.(a.id)?.code || state(a))==='limited');
+  const renew=accounts.filter(renewal);
+  const msg = bankLoaded && !bankAccounts.length?L('Collega banca'):expired?L('Accesso scaduto'):renew.length?L('Da rinnovare'):limited?L('In attesa'):stale?L('Dati parziali'):last?
+    (sameDay(last,new Date())?L('Agg. ')+timeFormat.format(last):L('Agg. ')+last.toLocaleDateString(appLocale,{day:'numeric',month:'short'})):L('In attesa');
+  $('syncText').textContent=msg;
+  $('sync').setAttribute('aria-label',L('Sincronizzazione. ')+msg);
+  $('sync').dataset.tone=stale || renew.length?'warn':last?'ok':'quiet';
+  fitAmounts();
+}
+const normalized = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const txName = t => String(t.valuation?L(t.title):t.displayTitle || t.title || '').trim().replace(/(?:\d[ -]?){12,19}/g,'••••').trim() || L('Movimento');
+const direction = t => t.cents>0?'in':t.cents<0?'out':'zero';
+function transferInfo(a,t) {
+  if (t.transfer!=='matched' && t.transfer!=='possible') return null;
+  const peer=t.peer;
+  if (t.transfer==='matched' && peer!==a.id && (Manual.isWallet(peer) || Manual.isBank(peer)) &&
+      labels[peer] && t.cents) {
+    const route=t.cents<0?[a.id,peer]:[peer,a.id];
+    return {title:t.investment?L('Giroconto titoli'):L('Giroconto'),kind:'transfer',caption:route.map(id=>labels[id]).join(' → ')};
+  }
+  return {title:L('Possibile giroconto'),kind:'possible',caption:labels[a.id]};
+}
+const categoryFor = (a,t) => t.transfer==='matched' || t.split || t.valuation ? null : Categories.get(walletData || {},a.id,t);
+const categoryName = c => c.sub ? c.name+' · '+c.sub : c.name;
+let ledgerLimit=80, lastFilter, lastQuery;
+function ledger() {
+  if($('ledger').hidden)return;
+  const query = normalized($('query').value.trim());
+  if(filter!==lastFilter || query!==lastQuery)ledgerLimit=80;
+  lastFilter=filter;
+  lastQuery=query;
+  $('clear').hidden=!$('query').value;
+  $('filter').hidden=accounts.length<2;
+  $('filter').setAttribute('aria-pressed',String(!!filter));
+  $('filterText').textContent=labels[filter] || L('Tutti i conti');
+  const visible = accounts.filter(a=>!filter || filter===a.id);
+  $('ledgerAdd').disabled=!walletData || !walletPort || !$('walletIssue').hidden || !!(filter && visible[0]?.archived);
+  const canReview=!privateMode && walletData && walletPort && $('bankIssue').hidden && $('walletIssue').hidden;
+  const pairs=canReview?duplicateGroups():[];
+  $('cardDuplicates').hidden=!canReview;
+  $('pairCount').textContent=pairs.length===1?L('1 coppia'):pairs.length+L(' coppie');
+  const investments=Investments.ledgerPairs(walletData,visible);
+  const mirrors=new Set(investments.values());
+  const rows = visible.flatMap(a=>(a.transactions || []).filter(t=>!mirrors.has(t)).map(t=>({
+    a,t,other:investments.get(t),link:t.split?null:transferInfo(a,t),category:query?categoryFor(a,t):null
+  })))
+    .filter(({t,a,other,link,category})=>!query || normalized([txName(t),labels[a.id],link?.title,link?.caption,category?.name,category?.sub,splitLabel(t),duplicateLabel(t),other && txName(other)].join(' ')).includes(query))
+    .sort((x,y)=>(y.t.date || '').localeCompare(x.t.date || ''));
+  $('period').textContent=(rows.length===1?L('1 movimento'):rows.length+L(' movimenti'))+
+    (filter && visible[0]?.archived?L(' · Archiviato'):'');
+  const root = $('movements');
+  root.replaceChildren();
+  if (!rows.length) {
+    const waiting = !visible.length || visible.every(a=>!a.manual && !a.updatedAt && state(a)!=='ok');
+    const empty = el('div','empty');
+    const title = query?L('Nessun risultato'):waiting?L('In attesa dei movimenti'):L('Nessun movimento');
+    const copy = query?L('Prova con un altro testo o cambia il conto.'):
+      filter && visible[0]?.archived?L('Portafoglio archiviato.'):
+      visible[0]?.manual?L('Tocca + per aggiungere il primo movimento.'):
+      visible.some(problematic)?L('Controlla lo stato della sincronizzazione.'):
+      waiting?L('I movimenti compariranno dopo la prima sincronizzazione.'):L('Nessun movimento in archivio.');
+    empty.append(badge(query?'search':'list'),el('h3','',title),el('p','',copy));
+    root.append(empty);
+    return;
+  }
+  let cursor=0, block, previousDate;
+  function more() {
+    const fragment = document.createDocumentFragment();
+    const batch=rows.slice(cursor,ledgerLimit);
+    cursor+=batch.length;
+    for (const {a,t,other,link,category} of batch) {
+      if (!block || t.date!==previousDate) {
+        previousDate=t.date;
+        block=el('div','block');
+        const label=day(t.date,true);
+        fragment.append(el('h3','group',label[0].toUpperCase()+label.slice(1)),block);
+      }
+      const c=query?category:categoryFor(a,t);
+      const description=el('span'), value=el('span','cash'), meta=el('small','',link?.caption || labels[a.id]);
+      if (t.staleSplit) meta.append(L(' · Divisione da verificare'));
+      else if (t.split) meta.append(' · ',el('span','category',splitLabel(t)));
+      else if (c) meta.append(' · ',el('span','category',categoryName(c)));
+      if(t.duplicateKey)meta.append(' · '+duplicateLabel(t));
+      description.append(el('strong',link?'route':'',link?.title || txName(t)),meta);
+      // Tra i due conti la freccia indica la direzione. Il segno è relativo a un singolo conto.
+      if(other)money(value,{cents:Math.abs(t.cents),currency:t.currency});
+      else money(value,t,true);
+      const chip=t.split?el('span','badge splitBadge',String(t.split.length)):c?categoryIcon(c):badge(t.valuation?'invest':link?.kind || direction(t));
+      block.append(button('tx',()=>showTransaction(a,t,link),chip,description,value));
+    }
+    root.append(fragment);
+    if(cursor<rows.length){
+      const next=button('action secondaryAction',()=>{next.remove();ledgerLimit+=80;more();},L('Mostra altri movimenti'));
+      root.append(next);
+    }
+  }
+  more();
+}
+function pair(label,value) {
+  const row=el('div','spread pair');
+  row.append(el('span','',label),el('b','',value));
+  return row;
+}
+function setSheetBody(...children) {
+  $('catalogPanel')?.cancelDrag?.();
+  $('walletPanel')?.cancelDrag?.();
+  $('sheetBody').replaceChildren(...children);
+}
+function openSheet(title, ...children) {
+  const backdrop=$('backdrop');
+  if (backdrop.hidden) previousFocus=document.activeElement;
+  $('sheetTitle').textContent=title;
+  setSheetBody(...children);
+  const section=$('sheetBody').querySelector('#walletPanel,#catalogPanel,#budgetPanel,#budgetForm,#analysisPanel,#tradePlan,#investmentPanel,#syncAccounts,#settingsPanel');
+  if(section && (!backdrop.dataset.root || section.id==='walletPanel'))backdrop.dataset.root=section.id;
+  if(section?.id==='walletPanel')delete backdrop.dataset.invest;
+  if(section?.id==='tradePlan' || section?.id==='investmentPanel')backdrop.dataset.invest='1';
+  const page=!!backdrop.dataset.root;
+  backdrop.classList.toggle('page',page);
+  $('close').replaceChildren(icon(page?'back':'x',22));
+  $('close').setAttribute('aria-label',page?L('Indietro'):L('Chiudi'));
+  backdrop.hidden=false;
+  document.querySelector('.wrap').inert=true;
+  document.body.style.overflow='hidden';
+  document.querySelector('.sheet').scrollTop=0;
+  $('close').focus({preventScroll:true});
+  fitAmounts();
+}
+function closeSheet() {
+  if ($('backdrop').hidden) return;
+  if (pendingWallet) return;
+  if($('catalogReview'))walletPort.postMessage('catalog:cancel');
+  $('backdrop').hidden=true;
+  delete $('backdrop').dataset.root;
+  delete $('backdrop').dataset.invest;
+  delete $('backdrop').dataset.syncScroll;
+  $('backdrop').classList.remove('page');
+  setSheetBody();
+  document.querySelector('.wrap').inert=false;
+  document.body.style.overflow='';
+  previousFocus?.focus({preventScroll:true});
+}
+function detail(title,kind,balance,tx=false) {
+  const node=el('div','detail'), value=el('span','cash');
+  money(value,balance,tx);
+  node.append(badge(kind),el('h3','',title),value);
+  return node;
+}
+function showTransaction(a,t,link) {
+  if (a.demo) return openSheet(L('Dettaglio movimento'),
+    detail(txName(t),link?.kind || direction(t),t,true),pair(L('Conto'),labels[a.id]),
+    pair(dateLabels[t.dateKind] || L('Data'),day(t.date)),pair(L('Valuta'),t.currency),
+    el('p','note',L('Movimento di prova. Modifiche e collegamenti non sono disponibili.')));
+  if (t.valuation) return openInvestments(t.date);
+  if (t.investment) return showInvestmentTransfer(t);
+  const info=[detail(txName(t),link?.kind || direction(t),t,true),pair(L('Conto'),labels[a.id])];
+  if (link) {
+    info.push(pair(L('Tipo'),link.title));
+    if (link.kind==='transfer') info.push(pair(t.cents<0?L('Verso'):L('Da'),labels[t.peer]));
+    else info.push(el('p','note',L('Il collegamento con un altro movimento è da verificare.')));
+  }
+  info.push(pair(dateLabels[t.dateKind] || L('Data'),day(t.date)),pair(L('Stato'),a.manual?L('Manuale'):L('Contabilizzato')),pair(L('Valuta'),t.currency));
+  const divided=walletData && Splits.has(walletData,a.id,t);
+  const category=categoryFor(a,t);
+  if (!divided && category) {
+    const row=el('div','spread pair'), value=el('div'), label=el('span','row');
+    const source={manual:L('Scelta manuale'),rule:L('Regola per nome'),auto:L('Automatica'),none:L('Da assegnare')};
+    label.append(categoryIcon(category),L('Categoria'));
+    value.id='categoryValue';
+    value.dataset.source=category.source;
+    value.append(el('b','',categoryName(category)),el('small','',source[category.source]));
+    row.append(label,value);
+    const edit=button('action secondaryAction',()=>editCategory(a,t,category),L('Modifica categoria'));
+    edit.id='categoryEdit';
+    edit.disabled=!walletData || !walletPort || (!a.manual && !t.localId);
+    info.push(row);
+    if (!a.archived && (!a.manual || t.manualId)) info.push(edit);
+    if (!a.manual && !t.localId) info.push(el('p','note',L('La categoria non è modificabile per questo movimento.')));
+  }
+  if(walletData && walletPort){
+    info.push(...duplicateActions(a,t));
+    if(Transfers.rows.grouped(t))info.push(el('p','note',L('Separa i movimenti per modificarli.')));
+    else {
+      info.push(...splitActions(a,t,divided));
+      if(!divided)info.push(...linkActions(a,t));
+    }
+  }
+  if (a.id==='tr' && walletData && walletPort && (canPlanDebit(t) || (walletData.investments && t.cents>0 && Investments.eligible(t)))) {
+    if(walletData.investments && !Manual.archived(walletData,'invest')) info.push(investmentButton(t));
+    else if(!walletData.investments && t.cents<0) info.push(planAction(t));
+  }
+  if(a.manual && t.manualId && !divided && !Transfers.rows.grouped(t) && !Transfers.has(walletData,a.id,t)){
+    const entry=walletData.entries.find(e=>e.id===t.manualId);
+    if(!Manual.editable(walletData,entry)) info.push(el('p','note',L('Riattiva il portafoglio in Gestisci per modificare questo movimento.')));
+    else info.push(button('action',()=>editEntry(entry.wallet,entry),L('Modifica movimento')),
+      button('action danger',()=>removeEntry(entry),L('Elimina movimento')));
+  }
+  openSheet(L('Dettaglio movimento'),...info);
+}
+function editCategory(a,t,current) {
+  if (!walletData || !walletPort || t.transfer==='matched' || (!a.manual && !t.localId)) return;
+  const form=el('form','entryForm'), title=el('p','',txName(t));
+  title.id='categoryTitle';
+  const list=el('div'), label=el('label','',L('Sottocategoria')), sub=el('select');
+  list.id='categoryList';
+  list.setAttribute('role','group');
+  list.setAttribute('aria-label',L('Categoria'));
+  sub.id='categorySub';
+  label.append(sub);
+  let selected;
+  function choose(c) {
+    if (selected===c.id) return;
+    selected=c.id;
+    for (const b of list.children) b.setAttribute('aria-pressed',String(b.dataset.category===selected));
+    const blank=el('option','',L('Nessuna sottocategoria'));
+    blank.value='';
+    sub.replaceChildren(blank);
+    for (const o of c.options) {
+      if((c.archived || o.archived) && !(c.id===current.id && o.id===current.subId)) continue;
+      sub.append(new Option(o.name+(o.archived?L(' (archiviata)'):''),o.id));
+    }
+    sub.value=c.id===current.id?current.subId:'';
+    sub.disabled=c.archived || sub.options.length<2;
+  }
+  for (const c of Categories.listFor(walletData,true)) {
+    if (c.id==='transfer' || c.archived && c.id!==current.id) continue;
+    const b=button('row',()=>choose(c),categoryIcon(c),c.name);
+    b.type='button';
+    b.dataset.category=c.id;
+    list.append(b);
+  }
+  if(a.id==='tr' && canPlanDebit(t)){
+    const spot=button('row',()=>reviewPlanDebit(t),icon('invest'),L('Versamento in titoli'));
+    spot.type='button';
+    spot.id='categoryInvestment';
+    spot.dataset.category='investment';
+    list.prepend(spot);
+  }
+  choose(current);
+  const option=el('label','remember'), remember=el('input');
+  remember.id='categoryRemember';
+  remember.type='checkbox';
+  remember.disabled=!Categories.canRemember(t);
+  const hasRule=Categories.hasRule(walletData,t);
+  remember.checked=hasRule && !remember.disabled;
+  option.append(remember,t.cents>0?L('Usa anche per le altre entrate con lo stesso nome'):L('Usa anche per le altre uscite con lo stesso nome'));
+  const hint=el('small'), error=el('div');
+  error.id='entryError';
+  error.setAttribute('role','alert');
+  const save=el('button','action',L('Salva categoria'));
+  save.id='categorySave';
+  save.type='submit';
+  const reset=button('action secondaryAction',()=>apply(null),L('Ripristina automatica'));
+  reset.id='categoryReset';
+  reset.type='button';
+  remember.onchange=()=>{
+    reset.disabled=current.source!=='manual' && !(hasRule && remember.checked);
+    hint.textContent=remember.disabled?L('Per creare una regola serve un nome specifico.'):
+      hasRule && remember.checked?L('Il ripristino eliminerà anche la regola per questi movimenti.'):
+      hasRule?L('La regola esistente resterà valida.'):'';
+  };
+  remember.onchange();
+  function apply(id) {
+    if (pendingWallet || !walletData || !walletPort) return;
+    const tx=a.manual?t:bankAccounts.find(x=>x.id===a.id)?.transactions?.find(row=>row.localId===t.localId);
+    if (!tx || tx.transfer==='matched' || tx.title!==t.title || tx.cents!==t.cents) {
+      error.textContent=L('Il movimento è cambiato. Chiudi il pannello e riapri il movimento.');
+      return;
+    }
+    try {
+      const next=Categories.assign(walletData,a.id,tx,id,id?sub.value:'',remember.checked);
+      persist(next,id?L('Categoria salvata'):L('Categoria ripristinata'));
+    } catch {error.textContent=L('Categoria non salvata. Controlla la selezione e riprova.');}
+  }
+  form.onsubmit=e=>{e.preventDefault();apply(selected);};
+  const manage=button('action secondaryAction',()=>{
+    showCatalog();
+    $('catalogPanel').returnToEntry=()=>{
+      const account=accounts.find(row=>row.id===a.id);
+      const key=a.manual?'manualId':'localId';
+      const tx=account?.transactions.find(row=>row[key]===t[key]);
+      const choice=tx && categoryFor(account,tx);
+      if(!choice || tx.date!==t.date || tx.cents!==t.cents || tx.title!==t.title){
+        closeSheet();
+        toast(L('Movimento aggiornato. Riaprilo dal registro.'));
+        return;
+      }
+      delete $('backdrop').dataset.root;
+      editCategory(account,tx,choice);
+    };
+  },L('Gestisci categorie'));
+  manage.id='categoryManage';
+  manage.type='button';
+  form.append(title,list,label,option,hint,error,save,reset,manage);
+  openSheet(L('Modifica categoria'),form);
+}
+function syncRows(a) {
+  const rows=[pair(L('Ultimo aggiornamento'),stamp(a.updatedAt))];
+  if (a.nextAt && state(a)!=='expired' && (!a.validUntil || new Date(a.nextAt)<new Date(a.validUntil))) rows.push(pair(L('Prossimo aggiornamento'),stamp(a.nextAt)));
+  if (a.validUntil) rows.push(pair(state(a)==='expired'?L('Consenso scaduto'):L('Consenso valido fino al'),stamp(a.validUntil)));
+  const alert=renewal(a);
+  if (alert) rows.push(el('p','note renew',alert+'. '+renewalHint(labels[a.id])));
+  return rows;
+}
+function showAccount(a) {
+  if (a.id==='invest' && !a.archived) return showTradePlan();
+  const heading=detail(labels[a.id],a.id,a.balance);
+  heading.dataset.walletDetail=a.id;
+  if(a.archived){
+    openSheet(L('Portafoglio archiviato'),heading,
+      el('p','note',L('Il saldo e lo storico sono inclusi nei totali. Ripristina il portafoglio per modificarlo.')),
+      button('action',()=>selectAccount(a.id),L('Mostra movimenti')),
+      button('action secondaryAction',()=>showWallets(a.id),L('Gestisci portafoglio')));
+    return;
+  }
+  if(a.manual) {
+    const opening=el('span','cash');
+    money(opening,{cents:walletData.opening[a.id],currency:'EUR'});
+    const line=el('div','spread pair');
+    line.append(el('span','',L('Saldo iniziale')),opening);
+    openSheet(L('Portafoglio manuale'),heading,line,
+      pair(L('Movimenti registrati'),String(a.transactions.length)),
+      button('action',()=>selectAccount(a.id),L('Mostra movimenti')),
+      button('action secondaryAction',()=>editEntry(a.id,null,true),L('Imposta saldo iniziale')),
+      button('action secondaryAction',()=>showWallets(a.id),L('Gestisci portafoglio')));
+    return;
+  }
+  const sync=pair(L('Sincronizzazione'),syncLabel(a));
+  sync.lastElementChild.id='walletSyncLabel';
+  const info = [heading,sync];
+  if(a.bank && a.bank!==labels[a.id])info.push(pair(L('Banca'),a.bank));
+  if (a.balance) {
+    info.push(pair(L('Tipo di saldo'),types[a.balance.type] || L('Non disponibile')));
+    if (a.balance.date) info.push(pair(L('Data del saldo'),day(a.balance.date)));
+  }
+  info.push(...syncRows(a));
+  const read=window.bankReadButton?.(a.id);
+  if(read){read.classList.add('action','secondaryAction');info.push(read);}
+  info.push(button('action',()=>selectAccount(a.id),L('Mostra movimenti')));
+  if(walletData && walletPort && !a.demo){
+    if(a.id==='tr') info.push(button('action secondaryAction',showTradePlan,walletData.investments?labels.invest:L('Investimenti Trade Republic')));
+    info.push(button('action secondaryAction',()=>showWallets(a.id),L('Gestisci conto')));
+  }
+  openSheet(L('Dettaglio conto'),...info);
+}
+window.onMobileMode=()=>{
+  summary();
+  if ($('syncAccounts')) syncDetails();
+  if ($('walletPanel')) updateWallets();
+  const read=document.querySelector('[data-wallet-detail]')?.dataset.walletDetail;
+  const old=$('sheetBody').querySelector('.walletRead');
+  if(read && old){
+    const account=accounts.find(a=>a.id===read);
+    if(account && $('walletSyncLabel'))$('walletSyncLabel').textContent=syncLabel(account);
+    const fresh=window.bankReadButton?.(read);
+    if(fresh){fresh.classList.add('action','secondaryAction');old.replaceWith(fresh);}
+    else old.remove();
+  }
+};
+function syncDetails() {
+  $('backupCreate').hidden=!walletData;
+  $('backupRestore').hidden=!walletPort;
+}
+function showSync() {
+  const details=el('div');
+  details.id='syncAccounts';
+  const backup=el('section'), actions=el('div','backupActions');
+  backup.id='backupPanel';
+  const create=button('',()=>backupForm(false),icon('save'), L('Crea backup'));
+  const restore=button('',()=>backupForm(true),icon('restore'), L('Ripristina'));
+  create.id='backupCreate';
+  restore.id='backupRestore';
+  actions.append(create,restore);
+  backup.append(el('h3','',L('Backup e ripristino')),
+    el('p','',L('Il file .finmate salva i dati manuali e le impostazioni. Non include lo storico né le autorizzazioni bancarie.')),actions);
+  details.append(Mobile.panel());
+  openSheet(L('Sincronizzazione'),details,backup);
+  syncDetails();
+}
+function selectAccount(id) {
+  if(pendingWallet)return;
+  closeSheet();
+  if($('ledger').hidden)$('query').value='';
+  filter=id;
+  $('home').hidden=$('mainHeader').hidden=true;
+  $('ledger').hidden=false;
+  ledger();
+  window.scrollTo(0,0);
+  $('heading').focus({preventScroll:true});
+}
+function returnHome(){
+  ledgerLimit=80;
+  $('ledger').hidden=true;
+  $('movements').replaceChildren();
+  $('query').value='';
+  filter='';
+  $('home').hidden=$('mainHeader').hidden=false;
+  window.scrollTo(0,0);
+  fitAmounts();
+  $('openLedger').focus({preventScroll:true});
+}
+$('openLedger').onclick=()=>selectAccount('');
+$('returnHome').onclick=returnHome;
+function orderedBankIds(rows) {
+  const available=new Set(rows.map(a=>a.id));
+  return Preferences.get(walletData).order.filter(id=>available.has(id));
+}
+$('filter').onclick=()=>{
+  const manual=accounts.filter(a=>a.manual).sort((a,b)=>Number(a.archived)-Number(b.archived));
+  const choices=['',...orderedBankIds(accounts),...manual.map(a=>a.id)].map(id=>{
+    const choice=button('spread choice',()=>selectAccount(id),el('span','',id?labels[id]+(Manual.archived(walletData,id)?L(' (archiviato)'):''):L('Tutti i conti')));
+    choice.dataset.account=id;
+    choice.setAttribute('aria-pressed',String(id===filter));
+    if (id===filter) choice.append(icon('check'));
+    return choice;
+  });
+  openSheet(L('Filtra per conto'),...choices);
+};
+$('sync').onclick=showSync;
+$('ledgerEye').onclick=$('eye').onclick=()=>{privateMode=!privateMode; draw();};
+$('query').oninput=ledger;
+$('clear').onclick=()=>{$('query').value='';ledger();$('query').focus();};
+function backFromSheet(){
+  if(pendingWallet)return;
+  const root=$('backdrop').dataset.root;
+  if(root){
+    if(root==='syncAccounts' && !$('syncAccounts')){
+      const top=Number($('backdrop').dataset.syncScroll)||0;
+      showSync();
+      document.querySelector('.sheet').scrollTop=top;
+      return;
+    }
+    if(root==='analysisPanel' && $('analysisPanel')?.back())return;
+    const cancel=$('investCancel') || $('budgetCancel') || $('catalogCancel') || $('catalogBack') || $('walletCancel');
+    if(cancel){cancel.click();return;}
+    if($('catalogPanel')?.returnToEntry){$('catalogPanel').returnToEntry();return;}
+    if($('backdrop').dataset.invest && !$('tradePlan') && !$('investmentPanel')){showTradePlan();return;}
+    if(root==='walletPanel' && !$('walletPanel')){showWallets();return;}
+  }
+  closeSheet();
+}
+$('close').onclick=backFromSheet;
+$('sheetBody').addEventListener('click',e=>{
+  if(pendingWallet){e.preventDefault();e.stopPropagation();}
+},true);
+$('backdrop').onclick=e=>{if(e.target===$('backdrop') && !$('backdrop').dataset.root)closeSheet();};
+window.moneyBack=()=>{
+  if(Choices.back())return true;
+  if (!$('backdrop').hidden) {backFromSheet();return true;}
+  if (!$('ledger').hidden) {
+    if($('query').value){$('query').value='';$('query').blur();ledger();}
+    else returnHome();
+    return true;
+  }
+  return false;
+};
+window.addEventListener('keydown',e=>{if (e.key==='Escape' && window.moneyBack()) e.preventDefault();});
+window.addEventListener('resize',fitAmounts);
+let bankAccounts=[],bankLoaded=false,walletData,walletPort,pendingWallet,toastTimer;
+let budgetRequested=false;
+window.openBudgetAlert=()=>{
+  // Un avviso non deve chiudere una modifica in corso o mostrare importi nascosti.
+  if (!$('backdrop').hidden || pendingWallet) return;
+  budgetRequested=true;
+  if(walletData && bankLoaded)draw();
+};
+function draw() {
+  if(privateMode && ($('duplicateEditor') || $('splitEditor') || $('bankMovement') && !$('bankMovement').parentElement.hidden || $('investRuleForm') || $('investReview') || $('investmentPanel') && walletData?.investments)) closeSheet();
+  labels=Manual.names(walletData);
+  accounts=projectedAccounts(walletData);
+  // Confronto sul dispositivo fra le coppie della vecchia copia e la vista effettiva.
+  if(!Mobile.demo?.() && walletData && walletPort && bankLoaded && !pendingWallet && $('bankIssue').hidden && $('walletIssue').hidden){
+    const card=accounts.find(a=>a.id==='tasca');
+    const pairs=card?.transactions?.filter(t=>/^[a-f0-9]{64}$/.test(t.duplicateKey));
+    if(card?.updatedAt && pairs?.length){
+      walletPort.postMessage('pairs:'+JSON.stringify({at:card.updatedAt,total:new Set(pairs.map(t=>t.duplicateKey)).size,
+        merged:pairs.filter(t=>t.duplicateMerged).map(t=>t.duplicateKey)}));
+    }
+  }
+  if(!accounts.some(a=>a.id===filter))filter='';
+  summary();
+  ledger();
+  if ($('syncAccounts')) syncDetails();
+  if ($('analysisPanel')) updateAnalysis();
+  $('manageWallets').disabled=$('catalog').disabled=$('settings').disabled=$('budgets').disabled=!walletData || !walletPort;
+  updateBudgetAlert();
+  if ($('budgetPanel')) updateBudgets();
+  if ($('catalogPanel')) updateCatalog();
+  if ($('walletPanel')) updateWallets();
+  if (budgetRequested && walletData && bankLoaded && !pendingWallet) {
+    budgetRequested=false;
+    if ($('backdrop').hidden) showBudgets();
+  }
+  Mobile.onReady?.();
+}
+function toast(text) {
+  clearTimeout(toastTimer);
+  $('toast').textContent=text;
+  $('toast').hidden=false;
+  toastTimer=setTimeout(()=>$('toast').hidden=true,2200);
+}
+function backupForm(restore) {
+  $('backdrop').dataset.syncScroll=document.querySelector('.sheet').scrollTop;
+  const form=el('form','entryForm'), error=el('div');
+  error.id='entryError';error.setAttribute('role','alert');
+  const field=caption=>{
+    const row=el('label','',caption), input=el('input');
+    input.type='password';
+    input.minLength=12;
+    input.autocomplete=restore?'current-password':'new-password';
+    input.maxLength=256;
+    row.append(input); form.append(row);
+    return input;
+  };
+  form.id='backupForm';
+  form.append(el('p','backupLead',restore?L('Inserisci la password del backup. Puoi aprire anche i file delle versioni precedenti e controllare i dati prima di confermare.'):
+    L('Scegli una password di almeno 12 caratteri. Ti servirà per il ripristino.')));
+  const first=field(L('Password'));
+  const second=restore?null:field(L('Ripeti password'));
+  const go=el('button','action',restore?L('Scegli backup'):L('Scegli dove salvare'));
+  form.append(error,go);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(pendingWallet || !walletPort)return;
+    if(Array.from(first.value).length<12){error.textContent=L('Usa almeno 12 caratteri.');return;}
+    if(second && first.value!==second.value){error.textContent=L('Le password non coincidono.');return;}
+    pendingWallet={backup:true,restore};
+    go.disabled=$('close').disabled=true;
+    error.textContent='';
+    try {walletPort.postMessage((restore?'import:':'export:')+first.value);}
+    catch {walletResult('error');}
+    first.value='';
+    if(second)second.value='';
+  };
+  openSheet(restore?L('Ripristina backup'):L('Crea backup cifrato'),form);
+}
+function readWallet(json) {
+  const data=typeof json==='string'?JSON.parse(json):json;
+  if(!data?.opening || !Array.isArray(data.entries) || 'importCatalog' in data)throw Error();
+  if('walletCatalog' in data && !['groups','subcategories','children'].every(k=>
+    Number.isSafeInteger(data.walletCatalog?.[k]) && data.walletCatalog[k]>=0))throw Error();
+  Manual.accounts(data);
+  Investments.validate(data);
+  TradePlan.validate(data);
+  Categories.validate(data.categories,data.entries);
+  Transfers.validate(data.links,data.entries);
+  Splits.validate(data.splits,data.entries,data.links,data);
+  Budgets.validate(data.budgets,data);
+  Plans.validate(data.plans,data);
+  Preferences.validate(data.preferences,data);
+  Stats.validate(data.analysis);
+  CardDuplicates.validate(data.cardDuplicates);
+  return Investments.prepare(data);
+}
+function previewBackup(json) {
+  const data=readWallet(json);
+  const error=el('div');
+  error.id='entryError';error.setAttribute('role','alert');
+  const details=el('details','backupMore');
+  details.append(el('summary','',L('Dettagli del backup')),
+    pair(L('Categorie assegnate'),String(Object.keys(data.categories?.items || {}).length)),
+    pair(L('Regole'),String(Object.keys(data.categories?.rules || {}).length)),
+    pair(L('Giroconti collegati'),String(data.links?.length || 0)),
+    pair(L('Movimenti divisi'),String(data.splits?.length || 0)),
+    pair(L('Scelte sui doppioni'),String(Object.keys(data.cardDuplicates || {}).length)),
+    pair(L('Budget'),String(Object.values(data.budgets || {}).reduce((sum,m)=>sum+Object.keys(m).length,0))),
+    pair(L('Valutazioni titoli'),String(data.investments?.marks.length || 0)),
+    pair(L('Regole investimenti'),String(data.investments?.rules.length || data.trPlan?.rules.length || 0)),
+    pair(L('Scelte sul piano TR'),String(data.investments?.items.length || data.trPlan?.items.length || 0)),
+    pair(L('Preferenze'),data.preferences?L('Incluse'):L('Predefinite')));
+  openSheet(L('Conferma ripristino'),
+    pair(L('Portafogli nel backup'),String(Manual.ids(data,true).length)),
+    pair(L('Movimenti nel backup'),String(data.entries.length)),
+    pair(L('Movimenti sul telefono'),walletData?String(walletData.entries.length):L('Non leggibili')),
+    ...(data.plans?.length || walletData?.plans?.length ? [
+      pair(L('Promemoria sul telefono'),String(walletData?.plans?.length || 0)),
+      pair(L('Promemoria nel backup'),String(data.plans?.length || 0))
+    ]:[]),details,
+    el('p','note renew',L('Il backup sostituirà definitivamente i dati manuali, le categorie, le regole, i budget e le preferenze. Saldi e movimenti bancari resteranno invariati.')),
+    error,
+    button('action danger',()=>persist(data,L('Ripristino completato')),L('Conferma ripristino')),
+    button('action secondaryAction',backFromSheet,L('Annulla')));
+}
+function walletResult(result) {
+  if(!pendingWallet)return;
+  const {next,notice,backup,restore,catalog,language}=pendingWallet;
+  pendingWallet=null;
+  if(catalog){
+    if(result==='saved'){
+      walletData=next;
+      draw();
+      toast(catalog);
+    }else{
+      walletPort.postMessage('catalog:save');
+      toast(L('Catalogo non salvato. Riapri FinMate.'));
+    }
+    return;
+  }
+  $('close').disabled=false;
+  const action=$('sheetBody').querySelector('.action');
+  if(action)action.disabled=false;
+  const panel=$('analysisPanel');
+  if(panel?.saved){
+    const done=panel.saved;
+    delete panel.saved;
+    if(result==='saved'){walletData=next;toast(notice);}
+    done(result==='saved');
+    return;
+  }
+  if(backup){
+    if(result==='cancelled')return;
+    if(result==='exported' && !restore){backFromSheet();toast(L('Backup cifrato verificato'));return;}
+    if(restore && result.startsWith('preview:')){
+      try {previewBackup(result.slice(8));return;} catch {}
+    }
+    $('entryError').textContent=restore?L('Password errata o file non valido. Dati invariati.'):L('Backup non verificato. Riprova in una cartella locale.');
+    return;
+  }
+  if(result!=='saved'){
+    $('entryError').textContent=L('Salvataggio non riuscito. Riprova.');
+    return;
+  }
+  const configChanged=walletData?.preferences!==next.preferences;
+  walletData=next;
+  if(configChanged)configureHome(false);
+  $('walletIssue').hidden=true;
+  // I pannelli di elenco si aggiornano in draw. I moduli separati tornano alla sezione d’origine.
+  const {root,invest}=$('backdrop').dataset;
+  const top=document.querySelector('.sheet').scrollTop;
+  const targetMonth=$('budgetForm')?.dataset.returnMonth;
+  if(targetMonth){
+    $('budgetEditor').replaceChildren();
+    $('budgetMonth').value=targetMonth;
+    document.querySelector('.sheet').scrollTop=0;
+  }else if(!root)closeSheet();
+  draw();
+  if(invest)showTradePlan();
+  else if(root==='walletPanel' && !$('walletPanel'))showWallets();
+  else if(root==='syncAccounts')backFromSheet();
+  else if(root==='settingsPanel'){
+    if(language && language!==window.FINMATE_LOCALE.language)walletPort.postMessage('language:'+language);
+    Preferences.show();
+    document.querySelector('.sheet').scrollTop=top;
+  }
+  toast(notice);
+}
+function persist(next,notice,language) {
+  if(pendingWallet || !walletPort)return;
+  pendingWallet={next,notice,language};
+  $('close').disabled=true;
+  const action=$('sheetBody').querySelector('.action');
+  if(action)action.disabled=true;
+  try {walletPort.postMessage(JSON.stringify(next));}
+  catch {walletResult('error');}
+}
+const todayISO=()=>{
+  const d=new Date();
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+};
+function editEntry(wallet,entry=null,initial=false) {
+  if(privateMode && (entry || initial)) {
+    closeSheet();
+    toast(L('Mostra gli importi per modificare'));
+    return;
+  }
+  const form=$('entryTemplate').content.firstElementChild.cloneNode(true);
+  openSheet(initial?L('Saldo iniziale'):entry?L('Modifica movimento'):L('Nuovo movimento'),form);
+  let kind=entry?.kind || 'out';
+  const amount=$('amount'), source=$('wallet'), dest=$('destination'), date=$('date');
+  const submit=form.querySelector('button[type=submit]');
+  const ids=Manual.ids(walletData), to=$('toWallet');
+  for(const id of ids)source.add(new Option(labels[id],id));
+  source.value=ids.includes(wallet)?wallet:ids[0];
+  date.value=entry?.date || todayISO();
+  date.max=todayISO();
+  $('description').value=entry?.title || '';
+  if(entry || initial) amount.value=number.format((initial?walletData.opening[wallet]:entry.cents)/100);
+  if(initial) {
+    form.querySelector('.segments').hidden=true;
+    for(const node of [source,date,$('description')])node.parentElement.hidden=true;
+    dest.hidden=false;
+    dest.textContent=labels[wallet]+L(' · Inserisci il saldo precedente al primo movimento manuale. Le operazioni già registrate restano nel conteggio.');
+  }
+  submit.textContent=initial?L('Salva saldo'):entry?L('Salva modifiche'):L('Salva movimento');
+  const choice=categoryPicker(walletData,entry && walletData.categories?.items?.['m:'+entry.id],true);
+  choice.select.id='entryCategory';
+  if(!initial) $('description').parentElement.after(choice.field);
+  const buttons=form.querySelectorAll('[data-kind]');
+  const banks=entry?[]:accounts.filter(a=>!a.manual && !a.demo && !a.archived && Manual.isBank(a.id));
+  const bankIds=orderedBankIds(banks);
+  let picked;
+  const movement=el('label'), select=el('select');
+  select.id='bankMovement';
+  movement.hidden=true;
+  dest.after(movement);
+  function transferFields(){
+    const bank=banks.find(a=>a.id===source.value) || banks.find(a=>a.id===to.value);
+    const outgoing=source.value===bank?.id, peer=outgoing?to.value:source.value;
+    picked=null;
+    $('entryError').textContent='';
+    movement.hidden=!bank;
+    for(const input of [amount,date,$('description')])input.parentElement.hidden=!!bank;
+    submit.disabled=false;
+    submit.textContent=bank?L('Cerca contropartita'):entry?L('Salva modifiche'):L('Salva movimento');
+    if(!bank)return;
+    const candidates=(bank.transactions || []).filter(t=>Transfers.rows.valid(t) && Transfers.rows.free(t) &&
+      Transfers.rows.key(bank.id,t) && (outgoing?t.cents<0:t.cents>0)).sort((a,b)=>b.date.localeCompare(a.date));
+    movement.replaceChildren((outgoing?L('Uscita da '):L('Entrata su '))+labels[bank.id],select);
+    select.replaceChildren(new Option(L('Seleziona operazione'),''));
+    if(!privateMode)for(const [i,t] of candidates.entries()){
+      select.add(new Option(day(t.date)+' · '+number.format(Math.abs(t.cents)/100)+' € · '+txName(t),String(i)));
+    }
+    const blocked=privateMode || !candidates.length || !$('bankIssue').hidden;
+    if(blocked)$('entryError').textContent=privateMode?L('Mostra gli importi per collegare le operazioni.'):
+      !$('bankIssue').hidden?L('Dati bancari non disponibili.'):L('Nessun movimento disponibile in questa direzione.');
+    select.disabled=blocked;
+    select.onchange=()=>{
+      const tx=candidates[select.value];
+      picked=tx?()=>linkActions(bank,tx,peer):null;
+      submit.disabled=!picked || blocked;
+    };
+    select.onchange();
+  }
+  const refreshKind=()=>{
+    if(initial)return;
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
+    dest.hidden=kind!=='transfer';
+    choice.field.hidden=kind==='transfer';
+    const items=kind==='transfer'?[...bankIds,...ids]:ids;
+    const from=source.value;
+    source.replaceChildren(...items.map(id=>new Option(labels[id],id)));
+    source.value=items.includes(from)?from:wallet;
+    source.parentElement.firstChild.textContent=kind==='transfer'?L('Da'):L('Portafoglio');
+    const target=to.value || (entry && Manual.destination(entry));
+    to.replaceChildren();
+    for(const id of items)if(id!==source.value)to.add(new Option(labels[id],id));
+    // L'ordine visivo non cambia la destinazione proposta per un nuovo giroconto.
+    if(target && items.includes(target) && target!==source.value)to.value=target;
+    else if(kind==='transfer')to.value=ids.find(id=>id!==source.value) || banks.find(a=>a.id!==source.value)?.id || '';
+    form.querySelector('[data-kind=transfer]').disabled=ids.length+bankIds.length<2;
+    transferFields();
+  };
+  for(const b of buttons)b.onclick=()=>{
+    const first=kind!=='transfer' && b.dataset.kind==='transfer' && bankIds.includes(filter);
+    kind=b.dataset.kind;
+    refreshKind();
+    if(first){source.value=filter;refreshKind();}
+  };
+  to.onchange=transferFields;
+  source.onchange=refreshKind;
+  refreshKind();
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(!movement.hidden){
+      if(!privateMode && !submit.disabled && picked)picked();
+      return;
+    }
+    const cents=inputCents(amount.value);
+    const error=$('entryError');
+    if(cents===null || (!initial && cents<=0)) {
+      error.textContent=initial?L('Inserisci un saldo valido.'):L('Inserisci un importo positivo, ad esempio 12,50.');
+      amount.focus();
+      return;
+    }
+    if(!initial && (!date.value || date.value>todayISO() || !date.validity.valid)){
+      error.textContent=L('Scegli una data valida fino a oggi.');
+      return;
+    }
+    try {
+      let next=initial?Manual.setOpening(walletData,wallet,cents):
+        Manual.save(walletData,{id:entry?.id,wallet:source.value,kind,to:kind==='transfer'?to.value:undefined,cents,date:date.value,title:$('description').value});
+      if(!initial && kind!=='transfer'){
+        const option=choice.read(), id=entry?.id ?? next.entries[0].id;
+        if(option || next.categories?.items?.['m:'+id])
+          next=Categories.assign(next,source.value,{manualId:id},option?.id ?? null,option?.sub || '');
+      }
+      persist(next,initial?L('Saldo aggiornato'):entry?L('Modifiche salvate'):L('Movimento salvato'));
+    } catch {error.textContent=L('Controlla importo, data e descrizione.');}
+  };
+}
+function removeEntry(entry) {
+  const err=el('div');err.id='entryError';err.setAttribute('role','alert');
+  const msg=entry.kind==='transfer'?L('Il giroconto verrà eliminato da entrambi i portafogli.'):
+    L('Il saldo di ')+labels[entry.wallet]+L(' verrà ricalcolato. Non potrai annullare questa eliminazione.');
+  openSheet(L('Eliminare il movimento?'),el('p','note',msg),err,
+    button('action danger',()=>persist(Manual.remove(walletData,entry.id),L('Movimento eliminato')),L('Conferma eliminazione')),
+    button('action secondaryAction',closeSheet,L('Annulla')));
+}
+$('manageWallets').onclick=()=>showWallets();
+$('cardDuplicates').onclick=()=>showCardDuplicates();
+$('ledgerAdd').onclick=()=>editEntry(Manual.ids(walletData).includes(filter)?filter:Preferences.get(walletData).wallet);
+window.walletError=()=>{
+  $('walletIssue').hidden=false;
+  draw();
+};
+window.bankError=()=>{$('bankIssue').hidden=false;draw();};
+function applyCatalog(request){
+  const align=Array.isArray(request.keep), review=[], merge=request.mergeRestaurant===true;
+  let next;
+  try{
+    if(merge){
+      next=CategoryDefaults.upgrade(walletData);
+      if(next===walletData)throw Error();
+      next=readWallet(next);
+    }else next=readWallet(align && Array.isArray(request.groups)?Categories.restoreCatalog(walletData,request):
+      align?Categories.keepWallet(walletData,request,review):Categories.copyCatalog(walletData,request));
+  }catch(error){
+    walletPort.postMessage('catalog:'+(error.catalogIssue || 'invalid'));
+    toast(L('Catalogo invariato. Controlla le corrispondenze con Wallet.'));
+    return;
+  }
+  function save(){
+    if(pendingWallet)return;
+    pendingWallet={next,catalog:merge?L('Voci unite'):align?L('Catalogo Wallet aggiornato'):L('Categorie di Wallet importate')};
+    try{walletPort.postMessage(JSON.stringify(next));}
+    catch{walletResult('error');}
+  }
+  if(!review.length){save();return;}
+  walletPort.postMessage('catalog:review-'+review.length);
+  const detail=el('div','entryForm');
+  detail.id='catalogReview';
+  detail.append(el('p','',L('Queste voci personali sono presenti solo in FinMate.')),
+    ...review.map(label=>el('b','',label)),
+    el('p','',L('Per mantenere solo Wallet, anche queste voci verranno rimosse. I movimenti restano nella categoria di destinazione.')),
+    button('action danger',()=>{detail.remove();closeSheet();save();},L('Mantieni solo Wallet')),
+    button('action secondaryAction',closeSheet,L('Annulla')));
+  openSheet(L('Verifica categorie'),detail);
+}
+window.addEventListener('message',e=>{
+  if(walletPort || e.ports.length!==1 || typeof e.data!=='string')return;
+  walletPort=e.ports[0];
+  walletPort.onmessage=event=>walletResult(event.data);
+  try {
+    const {importCatalog,...saved}=JSON.parse(e.data);
+    walletData=Object.keys(saved).length?readWallet(saved):
+      importCatalog && !importCatalog.mergeRestaurant?Manual.fresh():readWallet(CategoryDefaults.fresh());
+    configureHome(true);
+    if(importCatalog)applyCatalog(importCatalog);
+    draw();
+  } catch {window.walletError();}
+});
+window.renderMoney=snapshot=>{
+  bankLoaded=true;
+  const list=Array.isArray(snapshot?.accounts)?snapshot.accounts:[];
+  bankAccounts=Manual.setBanks(list,Mobile.demo?.());
+  $('bankIssue').hidden=true;
+  // Aggiorna i dati senza interrompere un modulo o il pannello di sincronizzazione.
+  const detailId=$('sheetBody').querySelector('[data-wallet-detail]')?.dataset.walletDetail;
+  const trade=!!$('tradePlan');
+  if(!detailId && !trade && !$('sheetBody').querySelector('.entryForm,#entryError,#syncAccounts,#analysisPanel,#budgetPanel,#catalogPanel,#walletPanel'))closeSheet();
+  draw();
+  if (detailId || trade) {
+    const sheet=document.querySelector('.sheet'), top=sheet.scrollTop;
+    const account=accounts.find(a=>a.id===detailId);
+    if(trade)showTradePlan();
+    else if(account)showAccount(account);
+    else showWallets();
+    sheet.scrollTop=top;
+  }
+};
+/* catalog.js */
+/* wallets.js */
+/* investment-ui.js */
+/* trade-ui.js */
+/* split-ui.js */
+/* duplicate-ui.js */
+/* analysis.js */
+/* budget-ui.js */
+/* preferences.js */
+/* home.js */
+/* plans.js */
+/* choices.js */
+/* months.js */
+$('catalog').onclick=showCatalog;
+// Ricalcola le soglie all’inizio di un nuovo giorno.
+let shownDate=todayISO(), midnight;
+function checkDate(){
+  clearTimeout(midnight);
+  if(document.hidden)return;
+  const today=todayISO(), now=new Date();
+  if(shownDate!==today){shownDate=today;draw();}
+  midnight=setTimeout(checkDate,new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-now+500);
+}
+document.addEventListener('visibilitychange',checkDate);
+checkDate();
+function updateBudgetAlert() {
+  const box=$('budgetAlert'), month=todayISO().slice(0,7);
+  box.hidden=true;
+  box.textContent='';
+  if (!walletData?.budgets || !Object.keys(walletData.budgets).length) return;
+  let rows;
+  try {rows=Budgets.rows(walletData,accounts,month);}
+  catch {return;}
+  if (!Mobile.demo?.() && bankLoaded && walletPort && !pendingWallet && $('bankIssue').hidden && $('walletIssue').hidden) {
+    // Solo ID interni. Il testo della notifica non contiene importi o categorie.
+    walletPort.postMessage('budget:'+JSON.stringify({month,over:Budgets.over(rows)}));
+  }
+  if (privateMode) return;
+  for(const [level,msg] of [['over',L('Limite superato')],['reached',L('Limite raggiunto')],['near',L('Usato almeno l’80%')]]){
+    const names=rows.filter(b=>b.level===level).map(b=>b.name);
+    if(!names.length)continue;
+    const count=rows.filter(b=>['over','reached','near'].includes(b.level)).length-1;
+    box.textContent=msg+' · '+names[0]+(count?L(' · Altri avvisi ')+count:'');
+    box.dataset.level=level;
+    box.hidden=false;
+    break;
+  }
+}
+$('budgets').onclick=showBudgets;
+$('analysis').onclick=showAnalysis;
+draw();
+</script>
+</body>
+</html>

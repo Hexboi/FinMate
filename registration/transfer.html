@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinMate · Certificato pubblico</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f2f4ff;color:#101939;font:17px/1.45 system-ui;padding:24px 18px;max-width:510px}
+small{font-weight:750;color:#4937ae;letter-spacing:.07em}h1{font-size:27px;line-height:1.16}main{background:white;border-radius:20px;padding:20px;box-shadow:0 6px 24px #1720680b}
+textarea,button{width:100%;border-radius:12px;padding:12px;margin:6px 0 10px}
+textarea{background:#f9faff;color:#151c3c;border:1px solid #aaaede;font-size:16px}
+button{color:white;border:0;background:#4937ae;font:bold 17px system-ui}button:disabled{background:#555977}output{overflow-wrap:anywhere;display:block;font-size:15px}
+</style>
+<small>FINMATE · USB</small>
+<h1>Invia il certificato pubblico al tuo PC</h1>
+<p>In FinMate apri <b>Sincronizzazione → Collega la tua banca</b> e tocca <b>Copia certificato pubblico</b>. Torna qui e incolla il certificato di questa installazione.</p>
+<main>
+<label for="pem">Solo certificato pubblico</label>
+<textarea id="pem" rows="3" placeholder="-----BEGIN CERTIFICATE-----" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="5000"></textarea>
+<button type="button" disabled>Invia al PC</button>
+<output aria-live="polite">Non inserire password, codici bancari o chiavi private.</output>
+</main>
+<p>Il certificato passa via USB al PC collegato. La chiave privata rimane sul telefono. Il modulo scade dopo 15 minuti.</p>
+<script>
+const field=document.querySelector('textarea'), button=document.querySelector('button'), result=document.querySelector('output');
+function valid(){return /^-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]+\r?\n-----END CERTIFICATE-----$/.test(field.value.trim());}
+field.addEventListener('input',()=>{
+  button.disabled=!valid();
+  result.textContent=button.disabled?'Incolla solo il certificato pubblico completo.':'Pronto per il trasferimento via USB.';
+});
+button.addEventListener('click',async()=>{
+  if(!valid())return;
+  field.disabled=button.disabled=true;
+  try{
+    const reply=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'text/plain','X-FinMate':'certificate'},body:field.value,redirect:'error',credentials:'omit'});
+    if(!reply.ok)throw Error();
+    const fingerprint=await reply.text();
+    field.value='';
+    field.hidden=button.hidden=document.querySelector('label').hidden=true;
+    result.textContent='Certificato ricevuto sul PC. Puoi chiudere la scheda. Impronta SHA-256 '+fingerprint;
+  }catch{
+    field.disabled=button.disabled=false;
+    result.textContent='Trasferimento non confermato. Verifica il certificato e il collegamento USB.';
+  }
+});
+</script></html>

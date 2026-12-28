@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="180" android:viewportHeight="180">
+    <!-- La finestra visibile del launcher occupa i 120 punti centrali. -->
+    <path android:pathData="M0 0H180V180H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="48" android:startY="30"
+                android:endX="120" android:endY="150"
+                android:startColor="#077A67" android:endColor="#003536"/>
+        </aapt:attr>
+    </path>
+</vector>

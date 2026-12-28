@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="68" viewBox="0 0 360 68" role="img" aria-labelledby="title">
+  <title id="title">Scarica FinMate per Android in formato APK</title>
+  <rect x="1" y="1" width="358" height="66" rx="19" fill="#086751" stroke="#75E3C2" stroke-width="2"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 19V39L25 30M34 39L43 30"/>
+    <path d="M20 40V45Q20 49 24 49H44Q48 49 48 45V40"/>
+  </g>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="157" y="42" font-size="23" fill="#FFFFFF">Scarica FinMate</text>
+    <rect x="272" y="17" width="69" height="34" rx="12" fill="#D9F3E7"/>
+    <text x="306.5" y="40" font-size="17" fill="#073738">APK</text>
+  </g>
+</svg>
