@@ -30,9 +30,9 @@ Per cambiare categoria, apri la sottocategoria e tocca **Sposta in un’altra ca
 
 Le assegnazioni di movimenti e quote, le regole e i filtri salvati seguono le voci spostate. I limiti dei budget restano associati alle categorie principali. Se esiste già una voce omonima nello stesso percorso, rinominala prima di spostarla.
 
-La 3.0.4 parte con 9 categorie principali, 22 sottocategorie e 16 voci di terzo livello. Ristorante è una categoria principale. Le modifiche successive restano sul singolo dispositivo. Salva un backup per ritrovarle quando cambi telefono.
+FinMate 1.0.0 include 9 categorie principali, 22 sottocategorie e 16 voci di terzo livello. Ristorante è una categoria principale. Le modifiche successive restano sul singolo dispositivo. Salva un backup per ritrovarle quando cambi telefono.
 
-Installa l’aggiornamento direttamente sulla versione precedente, senza disinstallare. Il catalogo iniziale si applica ai nuovi archivi. L’aggiornamento dalla 3.0.3 conserva le personalizzazioni e l’ordine esistente fino al primo riordino.
+Per aggiornare FinMate, installa la nuova versione sopra quella in uso. Il catalogo iniziale si applica solo ai nuovi archivi. Le categorie che hai personalizzato mantengono il loro ordine.
 
 ## Giroconti tra Trade Republic e Investimenti TR
 

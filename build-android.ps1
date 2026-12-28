@@ -33,7 +33,7 @@ $archive = Join-Path $work 'classes.jar'
 $unsigned = Join-Path $work 'unsigned.apk'
 $aligned = Join-Path $work 'aligned.apk'
 $signed = Join-Path $work 'signed.apk'
-$apk = Join-Path $PSScriptRoot 'FinMate-3.0.4.apk'
+$apk = Join-Path $PSScriptRoot 'FinMate-1.0.0.apk'
 if ($Checks) { $apk = Join-Path $PSScriptRoot 'tests\FinMate-Checks.apk' }
 $manifest = Join-Path $source 'AndroidManifest.xml'
 
