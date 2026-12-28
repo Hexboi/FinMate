@@ -5,10 +5,53 @@ function investError(){
   return error;
 }
 
+function investAmount(cents){
+  if(!Number.isSafeInteger(cents) || cents<0)return '';
+  const digits=String(cents).padStart(3,'0');
+  return digits.slice(0,-2)+decimalMark+digits.slice(-2);
+}
+
+function openInvestOpening(){
+  if(!walletData || !walletPort || pendingWallet || privateMode || !$('walletIssue').hidden ||
+     Manual.archived(walletData,'invest'))return;
+  const form=el('form','entryForm'), value=el('input'), error=investError();
+  form.id='investmentPanel';
+  form.autocomplete='off';
+  const label=el('label','amount',L('Capitale iniziale in euro'));
+  value.id='investOpening';
+  value.inputMode='decimal';
+  value.maxLength=24;
+  value.placeholder=L('0,00');
+  value.value=investAmount(walletData.opening.invest);
+  label.append(value);
+  const save=button('action',null,L('Salva capitale iniziale'));
+  save.id='investOpeningSave';
+  save.type='submit';
+  form.append(el('p','note',L('Inserisci quanto avevi già investito prima dei movimenti registrati. I versamenti si aggiungono e i disinvestimenti si sottraggono.')),label);
+  if(walletData.investments?.marks.length)
+    form.append(el('p','note',L('La valutazione di mercato più recente resta valida. Per cambiare il saldo attuale usa «Aggiorna valore di mercato».')));
+  form.append(error,save,investCancel());
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(privateMode || pendingWallet)return;
+    const cents=inputCents(value.value);
+    if(cents===null || cents<0){
+      error.textContent=L('Inserisci un importo pari o superiore a zero.');
+      return;
+    }
+    try{persist(Investments.opening(walletData,cents),L('Capitale iniziale salvato'));}
+    catch(e){error.textContent=L(e.message);}
+  };
+  openSheet(L('Capitale iniziale'),form);
+}
+
 function openInvestments(editDate=''){
   if(!walletData || !walletPort || !$('walletIssue').hidden)return;
   if(Manual.archived(walletData,'invest'))return showWallets('invest');
   const account=accounts.find(a=>a.id==='invest'), v=walletData.investments;
+  // Conserva l'insieme visto all'apertura. Un aggiornamento bancario durante
+  // la modifica non deve far risultare già inclusi i versamenti appena arrivati.
+  const snapshot=beforeDuplicates(walletData);
   if(privateMode)return showTradePlan();
   const error=investError();
   const form=el('form','entryForm'), value=el('input'), date=el('input');
@@ -22,13 +65,13 @@ function openInvestments(editDate=''){
   date.id='investDate';
   date.value=editDate || todayISO();
   date.max=todayISO();
-  const amount=el('label','amount',L('Valore dei soli titoli in euro')), when=el('label','',L('Valutazione a fine giornata'));
+  const amount=el('label','amount',L('Valore dei soli titoli in euro')), when=el('label','',L('Data della valutazione'));
   amount.append(value);
   when.append(date);
   const save=button('action',null,L('Salva valutazione'));
   save.id='investSave';
   save.type='submit';
-  const notice=el('p','note');
+  const notice=el('p','note'), scope=el('p','note');
   let typed=false;
   value.oninput=()=>{typed=true;};
   const remove=button('walletLink walletRemove',()=>{
@@ -41,7 +84,11 @@ function openInvestments(editDate=''){
   remove.type='button';
   function showMark(){
     const current=v?.marks.find(m=>m.date===date.value);
-    if(!typed)value.value=current?String(Math.floor(current.cents/100))+decimalMark+String(current.cents%100).padStart(2,'0'):'';
+    const today=date.value===todayISO();
+    if(!typed)value.value=investAmount(today?account?.balance.cents:current?.cents);
+    scope.textContent=today?
+      L('Inserisci il totale attuale, non la variazione. I nuovi giroconti aggiorneranno il valore anche oggi.'):
+      L('Per una data passata inserisci il valore a fine giornata, comprese tutte le operazioni di quel giorno.');
     notice.textContent=current?L('Il salvataggio sostituisce la valutazione di questo giorno.'):
       date.value<account?.asOf?L('Aggiorni lo storico. Il saldo usa la valutazione più recente.'):'';
     remove.hidden=!current;
@@ -49,8 +96,7 @@ function openInvestments(editDate=''){
   date.onchange=showMark;
   showMark();
   form.append(el('p','note',L('Inserisci il valore di mercato dei soli titoli. Escludi la liquidità già conteggiata sul conto TR.')),amount,when,
-    el('p','note',L('Includi tutte le operazioni fino alla data scelta. Solo i movimenti successivi si sommeranno al valore.')),
-    notice,error,save,investCancel(),remove);
+    scope,notice,error,save,investCancel(),remove);
   form.onsubmit=e=>{
     e.preventDefault();
     const cents=inputCents(value.value);
@@ -58,10 +104,18 @@ function openInvestments(editDate=''){
       error.textContent=L('Verifica la data e inserisci un valore pari o superiore a zero.');
       return;
     }
-    try{persist(Investments.mark(walletData,date.value,cents),L('Valutazione salvata'));}
+    if(privateMode || pendingWallet)return;
+    if(!bankLoaded || !$('bankIssue').hidden){
+      error.textContent=L('Attendi il caricamento dei movimenti e riprova.');
+      return;
+    }
+    try{
+      const rows=date.value===todayISO()?snapshot:undefined;
+      persist(Investments.mark(walletData,date.value,cents,rows),L('Valutazione salvata'));
+    }
     catch(e){error.textContent=L(e.message);}
   };
-  openSheet(account?.asOf?L('Aggiorna il valore'):L('Valutazione iniziale'),form);
+  openSheet(L('Aggiorna valore di mercato'),form);
 }
 
 function investmentButton(t){

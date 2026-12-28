@@ -11,12 +11,19 @@ const Investments=(()=>{
   function validate(data){
     const value=data.investments;
     if(value===undefined){check(data.opening.invest===undefined);return;}
-    check(value && data.opening.invest===0 && Object.keys(value).length===3 &&
+    check(value && Number.isSafeInteger(data.opening.invest) && data.opening.invest>=0 && Object.keys(value).length===3 &&
       Array.isArray(value.marks) && Array.isArray(value.items) && Array.isArray(value.rules));
     let last='';
     for(const m of value.marks){
-      check(m && Object.keys(m).length===2 && dayValid(m.date) && m.date>last &&
+      const snapshot=m && Object.prototype.hasOwnProperty.call(m,'included');
+      check(m && Object.keys(m).length===(snapshot?3:2) && dayValid(m.date) && m.date>last &&
         Number.isSafeInteger(m.cents) && m.cents>=0);
+      if(snapshot){
+        const ids=m.included;
+        check(Array.isArray(ids) && new Set(ids).size===ids.length &&
+          ids.every(id=>typeof id==='string' && (/^tr:[a-zA-Z0-9_-]{1,80}$/.test(id) ||
+            /^invest:[1-9]\d{0,15}$/.test(id) && Number.isSafeInteger(Number(id.slice(7))))));
+      }
       last=m.date;
     }
     validatePicks(value);
@@ -52,18 +59,32 @@ const Investments=(()=>{
     check(data.opening.invest===undefined);
     return {...rest,opening:{...data.opening,invest:0},investments:{...trPlan,marks:[]}};
   }
-  function save(data,investments){
+  function save(data,investments,capital=data.opening.invest ?? 0){
     check(!Manual.archived(data,'invest'));
     const base=prepare(data);
-    const next={...base,opening:{...base.opening,invest:0},investments};
+    const next={...base,opening:{...base.opening,invest:capital},investments};
     validate(next);
     return next;
   }
-  // Una valutazione comprende tutti i movimenti fino a fine giornata, anche se arrivano dopo.
-  function mark(data,date,cents){
+  function opening(data,cents){
+    const next=save(data,prepare(data).investments || blank(),cents);
+    Manual.accounts(next);
+    return next;
+  }
+  // Il localId appartiene al conto TR. Le contropartite manuali hanno un ID distinto.
+  const movementId=t=>key(t.investment?'tr':'invest',t);
+  // Solo per una valutazione in corso di giornata memorizziamo quali righe erano già
+  // comprese. Le vecchie valutazioni e quelle storiche restano di fine giornata.
+  function mark(data,date,cents,accounts){
     const v=prepare(data).investments || blank(), marks=v.marks.filter(m=>m.date!==date);
-    if(cents!==null)marks.push({date,cents});
-    else check(marks.length<v.marks.length);
+    if(cents!==null){
+      const m={date,cents};
+      if(accounts!==undefined){
+        const rows=accounts.find(a=>a.id==='invest')?.transactions || [];
+        m.included=rows.filter(t=>!t.valuation && t.date===date).map(movementId).sort();
+      }
+      marks.push(m);
+    }else check(marks.length<v.marks.length);
     marks.sort((a,b)=>a.date.localeCompare(b.date));
     return save(data,{...v,marks});
   }
@@ -172,14 +193,21 @@ const Investments=(()=>{
     });
     history.sort((a,b)=>a.date.localeCompare(b.date));
     const changes=[];
-    let i=0,total=0;
+    let i=0,total=data.opening.invest ?? 0;
     function add(cents){total=Number.isSafeInteger(total) && Number.isSafeInteger(total+cents)?total+cents:null;}
     for(const m of v.marks){
-      while(i<history.length && history[i].date<=m.date)add(history[i++].cents);
+      while(i<history.length && history[i].date<m.date)add(history[i++].cents);
+      const included=m.included && new Set(m.included), later=[];
+      while(i<history.length && history[i].date===m.date){
+        const row=history[i++];
+        if(!included || included.has(movementId(row)))add(row.cents);
+        else later.push(row);
+      }
       const cents=total!==null && Number.isSafeInteger(m.cents-total)?m.cents-total:null;
-      changes.push({date:m.date,cents,currency:'EUR',valuation:true,
-        title:changes.length?'Rettifica valore titoli':'Valutazione iniziale titoli'});
+      changes.push({date:m.date,cents,currency:'EUR',valuation:true,...(included?{included:m.included}:{}),
+        title:changes.length || data.opening.invest?'Rettifica valore titoli':'Valutazione iniziale titoli'});
       total=m.cents;
+      for(const row of later)add(row.cents);
     }
     for(;i<history.length;i++)add(history[i].cents);
     const asOf=v.marks[v.marks.length-1]?.date;
@@ -219,5 +247,5 @@ const Investments=(()=>{
     return result;
   }
 
-  return {validate,validatePicks,prepare,mark,eligible,set,ruleDays,editRule,stop,apply,ledgerPairs};
+  return {validate,validatePicks,prepare,opening,mark,eligible,set,ruleDays,editRule,stop,apply,ledgerPairs};
 })();

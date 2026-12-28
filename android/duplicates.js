@@ -114,8 +114,10 @@ const CardDuplicates=(()=>{
         const keep=!(p || x) && (q || y)?b:a;
         const choice=data.cardDuplicates?.[key] ?? data.cardDuplicates?.[keyLocal];
         const automatic=fromBank && a.duplicateAuto===true;
-        // La prima valutazione a fine giornata assorbe la variazione. Le successive restano intatte.
-        const mark=marks.find(m=>m.date>=keep.date);
+        // La variazione è assorbita dalla prima valutazione che includeva la riga eliminata.
+        const removed=keep===a?b:a;
+        const mark=marks.find(m=>m.date>removed.date || m.date===removed.date &&
+          (!m.included || m.included.includes('invest:'+removed.manualId)));
         const current=mark?(adjusted.get(mark) ?? mark.cents):balance;
         const nextCents=mark?current+keep.cents:balance-keep.cents;
         const blocked=!!((p && (q || y)) || (q && x) || (x && y && (x.id!==y.id || x.sub!==y.sub)) ||

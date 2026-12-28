@@ -226,6 +226,21 @@ test('Niente confronti tra portafogli, su gruppi ambigui o su movimenti speciali
     assert.throws(()=>D.validate({[k]:'merge'}));
 });
 
+test('Il doppione registrato dopo la valutazione di oggi non cambia il valore di mercato',()=>{
+  const date='2025-04-04', entry={wallet:'invest',date,kind:'in',title:'Cedro',cents:1250};
+  let data=Manual.save(Investments.opening(Manual.empty(),3000),entry);
+  data=Investments.mark(data,date,4500,beforeDuplicates(data,[]));
+  data=Manual.save(data,entry);
+  const raw=beforeDuplicates(data,[]), [group]=D.groups(data,raw);
+  assert.equal(raw.find(a=>a.id==='invest').balance.cents,5750);
+  const merged={...data,cardDuplicates:{[group.key]:'merge'}};
+  const account=view(merged,[]).find(a=>a.id==='invest');
+  assert.equal(account.balance.cents,4500);
+  assert.equal(account.transactions.find(t=>t.valuation).cents,250);
+  const again=Investments.mark(merged,date,4650,beforeDuplicates(merged,[]));
+  assert.equal(view(again,[]).find(a=>a.id==='invest').balance.cents,4650);
+});
+
 test('Titoli manuali, ogni accorpamento modifica solo la prima rettifica utile o il saldo successivo',()=>{
   let data=Investments.mark(Manual.empty(),'2025-03-10',2000);
   data=Investments.mark(data,'2025-03-21',5000);

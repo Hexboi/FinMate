@@ -383,7 +383,7 @@ function updateWallets() {
     const id=row.dataset.id, a=account(id), info=row.querySelector('.walletState');
     money(row.querySelector('.walletValue'),a.balance);
     if (a.manual) {
-      info.textContent=a.archived?L('Archiviato'):id==='invest'?(a.asOf?L('Valore stimato'):L('Valore da impostare')):
+      info.textContent=a.archived?L('Archiviato'):id==='invest'?L('Valore stimato'):
         id===prefs.wallet?L('Predefinito'):L('Manuale');
     } else {
       const read=window.bankReadButton?.(id);

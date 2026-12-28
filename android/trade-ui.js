@@ -16,17 +16,40 @@ function showTradePlan(){
   const panel=el('section'), rows=tradePlanRows(), months=new Map();
   panel.id='tradePlan';
   const account=accounts.find(a=>a.id==='invest'), hero=el('div','investIntro'), amount=el('strong');
+  const last=walletData.investments?.marks.slice(-1)[0], base=last?.cents ?? walletData.opening.invest ?? 0;
   if(account)money(amount,account.balance);
-  else amount.textContent=L('Valore da impostare');
-  hero.append(el('span','',account?.asOf?L('Valore stimato'):L('Investimenti TR')),amount,
-    el('small','',account?.asOf?L('Ultima valutazione · ')+day(account.asOf):
-      L('Il saldo considera solo i movimenti registrati. Imposta il valore dei titoli per includere guadagni e perdite.')));
+  else amount.textContent=L('Investimenti TR');
+  hero.append(el('span','',account?L('Valore stimato'):L('Portafoglio titoli')),amount);
+  if(account){
+    const line=(name,cents,signed=false)=>{
+      const row=el('div','spread'), sum=el('b');
+      money(sum,{cents,currency:'EUR'},signed);
+      row.append(el('span','',name),sum);
+      hero.append(row);
+    };
+    line(last?L('Valutazione del ')+day(last.date):L('Capitale iniziale'),base);
+    const total=account.balance.cents;
+    line(last?L('Movimenti successivi'):L('Movimenti netti'),Number.isSafeInteger(total)?total-base:null,true);
+  }else hero.append(el('small','',L('Parti da zero oppure indica il capitale già investito.')));
   panel.append(hero);
   if(account?.balance.cents<0)panel.append(el('p','note renew',L('Stima negativa. Controlla i movimenti e aggiorna la valutazione.')));
   if(!privateMode){
-    const value=button('action',()=>openInvestments(),account?.asOf?L('Aggiorna il valore'):L('Imposta valore'));
-    value.id='investEditValue';
-    panel.append(value);
+    const opening=button(account?'action secondaryAction':'action',openInvestOpening,
+      account?L('Modifica capitale iniziale'):L('Imposta capitale iniziale'));
+    opening.id='investEditOpening';
+    if(account){
+      const value=button('action',()=>openInvestments(),L('Aggiorna valore di mercato'));
+      value.id='investEditValue';
+      panel.append(value,opening);
+    }else{
+      const error=investError(), empty=button('action secondaryAction',()=>{
+        if(privateMode || pendingWallet || walletData.investments)return;
+        try{persist(Investments.opening(walletData,0),L('Portafoglio creato'));}
+        catch(e){error.textContent=L(e.message);}
+      },L('Crea portafoglio a zero'));
+      empty.id='investStartEmpty';
+      panel.append(opening,empty,error);
+    }
   }
   if(account){
     const movements=button('action secondaryAction',()=>selectAccount('invest'),L('Mostra movimenti dei titoli'));

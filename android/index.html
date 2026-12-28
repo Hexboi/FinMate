@@ -913,7 +913,7 @@ window.openBudgetAlert=()=>{
   if(walletData && bankLoaded)draw();
 };
 function draw() {
-  if(privateMode && ($('duplicateEditor') || $('splitEditor') || $('bankMovement') && !$('bankMovement').parentElement.hidden || $('investRuleForm') || $('investReview') || $('investmentPanel') && walletData?.investments)) closeSheet();
+  if(privateMode && ($('duplicateEditor') || $('splitEditor') || $('bankMovement') && !$('bankMovement').parentElement.hidden || $('investRuleForm') || $('investReview') || $('investmentPanel'))) closeSheet();
   labels=Manual.names(walletData);
   accounts=projectedAccounts(walletData);
   // Confronto sul dispositivo fra le coppie della vecchia copia e la vista effettiva.

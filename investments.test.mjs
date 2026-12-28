@@ -25,6 +25,78 @@ const choose=(data,cash,id,repeat=false)=>{
   return I.set(data,view,row(view,id),true,repeat);
 };
 
+test('Capitale iniziale separato, rata automatica, vendita e valore di mercato assoluto',()=>{
+  const empty=I.opening(M.empty(),0);
+  assert.equal(portfolio(show(empty,[])).balance.cents,0);
+  let data=I.opening(empty,10000);
+  assert.equal(data.opening.invest,10000);
+  assert.equal(empty.opening.invest,0);
+  assert.deepEqual(clone(data.investments.marks),[]);
+  assert.equal(portfolio(show(data,[])).transactions.length,0);
+  const a=tx('a','2025-01-15',-2000), b=tx('b','2025-02-15',-2000);
+  data=choose(data,[a],'a',true);
+  assert.equal(portfolio(show(data,[a])).balance.cents,12000);
+  const mark=I.mark(data,b.date,12800,show(data,[a]));
+  assert.equal(portfolio(show(mark,[a])).balance.cents,12800);
+  const restored=clone(mark);
+  I.validate(restored);
+  const cash=[a,b];
+  assert.deepEqual(picks(show(restored,cash)),['a','b']);
+  const view=show(restored,cash);
+  assert.equal(portfolio(view).balance.cents,14800);
+  assert.equal(portfolio(I.apply(restored,view)).balance.cents,14800);
+  assert.equal(portfolio(show(restored,[b,a])).balance.cents,14800);
+  assert.equal(restored.opening.invest,10000);
+  assert.equal(Stats.month(view,restored,'2025-02').expenses,0);
+  const updated=I.mark(restored,b.date,14300,view);
+  assert.equal(updated.investments.marks.length,1);
+  assert.equal(portfolio(show(updated,cash)).balance.cents,14300);
+  assert.equal(portfolio(show(updated,cash)).transactions.find(t=>t.valuation).cents,300);
+  const out=tx('sale',b.date,1300);
+  const sold=choose(updated,[...cash,out],'sale');
+  assert.equal(portfolio(show(sold,[...cash,out])).balance.cents,13000);
+  assert.equal(portfolio(show(I.opening(sold,5000),[...cash,out])).balance.cents,13000);
+  assert.equal(portfolio(show(I.mark(sold,b.date,null),[...cash,out])).balance.cents,12700);
+  assert.throws(()=>I.opening(empty,-1));
+  assert.throws(()=>I.opening(empty,Number.MAX_SAFE_INTEGER+1));
+});
+
+test('Il giroconto già confermato conserva il totale anche nel giorno della valutazione',()=>{
+  const base=I.opening(M.empty(),10000), date=anchor.date;
+  const before=I.mark(base,date,10000,show(base,[]));
+  const cash=[tx('giro',date,-2000)];
+  const after=choose(before,cash,'giro');
+  const view=show(after,cash);
+  assert.equal(portfolio(view).balance.cents,12000);
+  assert.equal(8000+portfolio(view).balance.cents,10000+portfolio(show(before,[])).balance.cents);
+  const marked=I.mark(after,date,11750,view);
+  assert.equal(portfolio(show(marked,cash)).balance.cents,11750);
+  const old=I.mark(after,date,10000);
+  assert.equal(portfolio(show(old,cash)).balance.cents,10000);
+  assert.equal(portfolio(show(marked,[])).balance.cents,11750);
+  const prior=tx('old','2025-01-13',-2500);
+  const earlier=choose(marked,[...cash,prior],'old');
+  assert.equal(portfolio(show(earlier,[...cash,prior])).balance.cents,11750);
+  for(const included of [null,{},['tr:giro','tr:giro'],['invest:0'],['invest:01'],['tr:'],['x:1'],[3]]){
+    const bad=clone(marked);
+    bad.investments.marks[0].included=included;
+    assert.throws(()=>I.validate(bad));
+  }
+});
+
+test('Contropartita manuale TR nello stesso giorno, più valutazioni e rimozione dell’ultima',()=>{
+  const date=anchor.date, t=tx('1',date,-2000);
+  const first=I.mark(I.opening(M.empty(),5000),date,6000,[]);
+  const linked=T.counterpart(first,show(first,[t]),'tr',t,'invest');
+  assert.equal(portfolio(show(linked,[t])).balance.cents,8000);
+  const sameDay=I.mark(linked,date,8100,show(linked,[t]));
+  const next=I.mark(sameDay,'2025-01-20',8500,show(sameDay,[t]));
+  const data=M.save(next,{wallet:'invest',kind:'out',cents:1000,date:'2025-01-20',title:'Ritiro'});
+  I.validate(clone(data));
+  assert.equal(portfolio(show(data,[t])).balance.cents,7500);
+  assert.equal(portfolio(show(I.mark(data,'2025-01-20',null),[t])).balance.cents,7100);
+});
+
 test('Valutazioni a fine giornata, versamenti, vendita, patrimonio e budget senza doppio conteggio',()=>{
   const cash=[tx('prima','2025-01-14',-1100),tx('stesso','2025-01-31',-1200),tx('dopo','2025-02-03',-500),
     tx('vendita','2025-02-15',600),tx('ultimo','2025-03-07'),tx('spesa','2025-02-18',-350,'Conad')];

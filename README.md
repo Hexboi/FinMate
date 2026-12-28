@@ -42,6 +42,7 @@ Le schermate e il video mostrano l’interfaccia in una WebView simulata con dat
 | Riordinare le categorie | Trascina la maniglia, oppure toccala e usa le frecce. Puoi anche spostare o unire le sottocategorie. |
 | Controllare le spese del mese | Imposta un budget e confronta le uscite con i mesi precedenti in **Analisi**. |
 | Riconoscere i trasferimenti | Controlla i possibili doppioni e collega i due movimenti di un giroconto fra i tuoi conti. |
+| Aggiornare Investimenti TR | Imposta il capitale iniziale e registra il valore di mercato dei titoli. I nuovi giroconti confermati aggiornano la stima anche nello stesso giorno. |
 
 ## Banche, privacy e backup
 

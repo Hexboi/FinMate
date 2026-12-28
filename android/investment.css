@@ -17,6 +17,9 @@ label:has(#investRepeat){min-height:48px;font-weight:550}
 
 .investIntro{display:grid;gap:6px;padding:18px;border-radius:20px;background:linear-gradient(115deg,var(--deep),var(--bright));color:#fff;overflow-wrap:anywhere}
 .investIntro>span{font-size:14px;font-weight:550}
+.investIntro .spread{gap:12px;align-items:baseline;font-size:13px;line-height:1.45}
+.investIntro .spread:first-of-type{padding-top:10px;margin-top:5px;border-top:1px solid #ffffff42}
+.investIntro .spread b{text-align:right;font-size:14px;color:inherit}
 .investIntro strong{font-size:25px;line-height:1.2;letter-spacing:-.4px}
 .investIntro small{font-size:13px;line-height:1.45;color:#ffffffef}
 .investRule{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;width:100%;text-align:left;align-items:center;margin-top:10px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow-wrap:anywhere}

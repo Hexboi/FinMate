@@ -30,11 +30,20 @@ Per cambiare categoria, apri la sottocategoria e tocca **Sposta in un’altra ca
 
 Le assegnazioni di movimenti e quote, le regole e i filtri salvati seguono le voci spostate. I limiti dei budget restano associati alle categorie principali. Se esiste già una voce omonima nello stesso percorso, rinominala prima di spostarla.
 
-FinMate 1.0.0 include 9 categorie principali, 22 sottocategorie e 16 voci di terzo livello. Ristorante è una categoria principale. Le modifiche successive restano sul singolo dispositivo. Salva un backup per ritrovarle quando cambi telefono.
+FinMate include 9 categorie principali, 22 sottocategorie e 16 voci di terzo livello. Ristorante è una categoria principale. Le modifiche successive restano sul singolo dispositivo. Salva un backup per ritrovarle quando cambi telefono.
 
 Per aggiornare FinMate, installa la nuova versione sopra quella in uso. Il catalogo iniziale si applica solo ai nuovi archivi. Le categorie che hai personalizzato mantengono il loro ordine.
 
 ## Giroconti tra Trade Republic e Investimenti TR
+
+In **Gestione portafogli → Investimenti TR**, rendi visibili gli importi. Puoi creare il portafoglio a zero oppure impostare il **capitale iniziale**. Inserisci il valore che avevi già investito prima dei movimenti che registri in FinMate. Escludi la liquidità del conto Trade Republic e i versamenti che l’app conteggia già.
+
+- Un **versamento** confermato o riconosciuto da una regola mensile aumenta il portafoglio titoli. Un **disinvestimento** lo riduce. L’app usa il saldo del conto ricevuto dalla banca. Un addebito ancora da verificare resta fuori dai titoli finché non lo confermi.
+- Con **Aggiorna valore di mercato** inserisci il valore complessivo dei soli titoli, anche se è diminuito. Per oggi, la valutazione comprende i movimenti già presenti nel portafoglio quando apri la schermata. I nuovi giroconti dello stesso giorno si aggiungono o si sottraggono una sola volta. Se il valore che leggi in banca include già una rata, confermala in FinMate prima di salvare la valutazione.
+- Una valutazione sostituisce la stima di quella data. La rettifica cambia il patrimonio e lascia invariati entrate, uscite e budget. Per una data passata si usa la chiusura della giornata. Le valutazioni salvate prima di questo aggiornamento restano valutazioni di fine giornata, anche se le hai registrate oggi. Se hai già corretto la stima, mantieni il valore salvato.
+- Quando esiste una valutazione, cambiare il capitale iniziale aggiorna lo storico precedente alla prima valutazione. Per correggere il saldo di oggi, usa il valore di mercato.
+
+Per esempio, parti da 100 € di capitale. I titoli salgono a 110 € e registri questo valore. Un giroconto di 10 € porta la stima a 120 €. Se il mercato scende a 115 €, inserisci 115 €. Alla sincronizzazione successiva il medesimo giroconto non verrà sommato di nuovo.
 
 In **Movimenti → Tutti i conti** ciascun giroconto confermato tra il conto Trade Republic e il suo portafoglio titoli compare una volta, con la direzione indicata dalla freccia e l’importo senza segno. Apri la riga per vedere il movimento bancario originale. Filtrando per un conto vedi l’importo con il segno relativo a quel conto.
 

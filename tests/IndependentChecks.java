@@ -579,6 +579,62 @@ public final class IndependentChecks extends Instrumentation {
         check(original.equals(js(assignments)),"opening the picker changed category choices");
     }
 
+    private void saveInvestmentAmount(String input,String save,int cents) throws Exception {
+        until("$('"+input+"') && !pendingWallet");
+        check("true".equals(js("const field=$('"+input+"');"+
+            "field.value=("+cents+"/100).toFixed(2).replace('.',decimalMark);"+
+            "field.dispatchEvent(new Event('input',{bubbles:true}));return true")),"fill "+input);
+        click(save);
+    }
+
+    private void investmentValueChecks() throws Exception {
+        step("Trade Republic, opening capital and today's absolute market value");
+        until("$('backdrop').hidden && !$('ledger').hidden && !Mobile.demo() && !pendingWallet");
+        click("returnHome");
+        String balance="accounts.find(a=>a.id==='invest')?.balance.cents";
+        check("true".equals(js("if(privateMode)$('eye').click();showTradePlan();return !!$('tradePlan')")),
+            "open investments on the simulated TR account");
+        click("investStartEmpty");
+        until("!pendingWallet && "+balance+"===0 && $('investEditOpening') && $('investEditValue')");
+        click("investEditOpening");
+        saveInvestmentAmount("investOpening","investOpeningSave",10000);
+        until("!pendingWallet && "+balance+"===10000");
+        click("investEditValue");
+        until("$('investDate').value===todayISO() && inputCents($('investValue').value)===10000");
+        saveInvestmentAmount("investValue","investSave",11000);
+        until("!pendingWallet && "+balance+"===11000");
+
+        step("A new same-day TR debit adds to the latest valuation exactly once");
+        // Conserva l'addebito sintetico già categorizzato. Solo quello nuovo finanzia i titoli.
+        String snapshot=js("const tr=bankAccounts.find(a=>a.id==='tr');"+
+            "if(tr.transactions.length!==1 || tr.transactions[0].localId!=='esempio')return false;"+
+            "const debit={localId:'tr_sample_02',title:'Piano Cedro',date:todayISO(),currency:'EUR',cents:-1000};"+
+            "return {accounts:[{...tr,balance:{...tr.balance,cents:tr.balance.cents-1000},"+
+            "transactions:[debit,...tr.transactions]}]}");
+        String replay="window.renderMoney("+new JSONObject(snapshot)+");";
+        check("true".equals(js(replay+"return "+balance+"===11000")),"unconfirmed debit leaves investments unchanged");
+        check("true".equals(js("const debit=accounts.find(a=>a.id==='tr').transactions.find(t=>t.localId==='tr_sample_02');"+
+            "persist(Investments.set(walletData,accounts,debit,true),'Test');return !!pendingWallet")),
+            "confirm the new investment");
+        String singleCredit="accounts.find(a=>a.id==='invest').transactions.filter(t=>t.investment && "+
+            "t.localId==='tr_sample_02' && t.cents===1000).length===1";
+        until("!pendingWallet && "+balance+"===12000 && "+singleCredit);
+
+        step("Replace today's value and replay the identical bank snapshot after restart");
+        click("investEditValue");
+        until("$('investDate').value===todayISO() && inputCents($('investValue').value)===12000");
+        saveInvestmentAmount("investValue","investSave",11500);
+        String settled="!pendingWallet && "+balance+"===11500 && "+singleCredit;
+        until(settled);
+        check("true".equals(js(replay+"return "+settled)),"refresh must not add the credit again");
+        restartForCatalog();
+        check("true".equals(js(replay+"const saved=readWallet(JSON.stringify(walletData));"+
+            "return saved.opening.invest===10000 && saved.investments.marks.length===1 && "+
+            "saved.investments.marks[0].cents===11500 && saved.opening.w1===1700 && "+
+            "saved.categories.items['b:tr:esempio'].id==='c5' && "+settled)),
+            "valid saved archive and a single credit already included in the replacement valuation");
+    }
+
     private void interfaceChecks() throws Exception {
         step("First run on an empty phone");
         launch();
@@ -628,6 +684,7 @@ public final class IndependentChecks extends Instrumentation {
         categoryMoveChecks();
         categoryUpgradeChecks();
         catalogOrderChecks();
+        investmentValueChecks();
         runOnMainSync(()->activity.finish());
     }
     @Override public void onStart(){
